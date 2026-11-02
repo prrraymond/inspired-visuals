@@ -29,3 +29,7 @@ gallery/__pycache__/
 /notebooks/
 *.ipynb
 .env*
+
+# Local tooling: editor-agent settings and test caches never belong in a deploy.
+/.claude/
+/.pytest_cache/

@@ -73,6 +73,25 @@ out["render_ok"] = rr.get_json()["ok"]
 rs = c.post("/api/render/story-311-week", json={"columns": ["borough", "requests"],
      "rows": [["Bronx", 3], ["Queens", 5]], "captions": {}, "settings": {}})
 out["story_render_ok"] = rs.get_json()["ok"]
+
+# Discovery: the frozen index must load as-is -- a stale one is rebuilt live,
+# which costs a render per template on a cold start.
+import search, search_index
+out["index_frozen"] = search.index().source_hash == (search_index.load_frozen() or {}).get("source_hash")
+q = c.get("/?q=compare+actual+spending+against+budget")
+out["search_status"] = q.status_code
+out["search_finds"] = "Measure against a baseline" in q.get_data(as_text=True)
+out["partial"] = c.get("/?q=line&partial=1").status_code
+out["suggest"] = bool(c.get("/api/suggest?q=lin").get_json()["groups"])
+out["quick"] = c.get("/quick/CHT-77B304").status_code
+out["start"] = c.get("/start").status_code
+table = {"columns": ["Month", "Cat", "Rev"],
+         "rows": [["2024-01", "A", 1], ["2024-02", "A", 2], ["2024-03", "A", 3],
+                  ["2024-01", "B", 2], ["2024-02", "B", 3], ["2024-03", "B", 5]]}
+rec = c.post("/api/recommend", json=table).get_json()
+out["recommend"] = bool(rec.get("ok") and rec.get("recommendations"))
+out["prepare"] = bool(c.post("/api/prepare/story-311-boroughs", json=table).get_json().get("ok"))
+out["events"] = c.post("/api/events", json={"event": "search_submitted", "props": {"q_len": 3}}).status_code
 print("@@" + json.dumps(out))
 '''
 
@@ -87,8 +106,10 @@ def main() -> int:
     size = sum(f.stat().st_size for f in tmp.rglob("*") if f.is_file()) / 1e6
     print(f"shipping {len(files)} files, {size:.1f} MB")
 
+    # VERCEL=1 as a deployment has it: events go to stdout, never to disk.
+    import os
     run = subprocess.run([sys.executable, "-c", PROBE], cwd=tmp,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, env={**os.environ, "VERCEL": "1"})
     shutil.rmtree(tmp)
     if "@@" not in run.stdout:
         print(run.stderr[-2500:])
@@ -114,6 +135,12 @@ def main() -> int:
         ("inspection flow closed", got["inspection_404"] == 404),
         ("map renders", got["render_ok"] is True),
         ("a story renders with its data", got["story_render_ok"] is True),
+        ("the frozen search index loads without a rebuild", got["index_frozen"] is True),
+        ("search answers a question", got["search_status"] == 200 and got["search_finds"]),
+        ("live results and autocomplete serve", got["partial"] == 200 and got["suggest"]),
+        ("quick look and start with data serve", got["quick"] == 200 and got["start"] == 200),
+        ("data-first recommends and prepares", got["recommend"] and got["prepare"]),
+        ("events are accepted", got["events"] == 204),
     ]
     bad = [name for name, ok in checks if not ok]
     for name, ok in checks:

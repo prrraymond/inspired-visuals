@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Start with your data — ChartGen{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}" id="back-link">&larr; All charts</a>
+
+<section class="intro">
+  <h1>Start with your data</h1>
+  <p class="lede">Paste a table or choose a CSV file. You’ll see which charts fit it and why.
+    Each suggestion has already been drawn with your data, so it works before you open it.</p>
+</section>
+
+<div class="start-grid">
+  <section class="panel" aria-labelledby="data-h">
+    <div class="panel-head"><h3 id="data-h">Your data</h3>
+      <span class="hint" id="data-summary"></span></div>
+    <form id="data-form">
+      <label class="field" for="paste"><span>Paste rows from a spreadsheet, or CSV text</span></label>
+      <textarea id="paste" rows="9" spellcheck="false"
+                placeholder="Month,Product category,Revenue&#10;2024-01,Electronics,182&#10;2024-01,Apparel,95&#10;…"></textarea>
+      <div class="data-actions">
+        <label class="btn quiet file-btn">
+          <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" class="sr-only">
+          Choose a CSV file
+        </label>
+        <button type="button" class="btn quiet" id="example">Try an example</button>
+        <label class="check"><input type="checkbox" id="header" checked> First row is column names</label>
+      </div>
+      <label class="field" for="goal"><span>What do you want to show? <i>Optional</i></span>
+        <input id="goal" type="text" spellcheck="false"
+               placeholder="e.g. where revenue growth is coming from"></label>
+      <p class="sheet-err" id="data-err" role="alert" hidden></p>
+      <button type="submit" class="btn" id="go">Suggest charts</button>
+      <p class="panel-note">Your data stays in this browser tab and is sent only to draw these
+        suggestions. Nothing about it is stored or logged.</p>
+    </form>
+  </section>
+
+  <section class="panel" id="profile" aria-labelledby="profile-h" hidden>
+    <div class="panel-head"><h3 id="profile-h">What’s in it</h3></div>
+    <ul class="profile-cols" id="profile-cols"></ul>
+    <div id="profile-facts"></div>
+    <div id="profile-goals"></div>
+  </section>
+</div>
+
+<p class="sr-only" id="rec-status" aria-live="polite"></p>
+<section id="recs" aria-labelledby="recs-h" hidden>
+  <div class="intro intro-next">
+    <h2 class="section-h" id="recs-h">Charts that fit your data</h2>
+    <p class="lede" id="recs-lede"></p>
+  </div>
+  <div id="unserved"></div>
+  <div class="rec-list" id="rec-list"></div>
+  <div id="rec-more"></div>
+</section>
+
+<script type="application/json" id="example-data">{{ {
+  'text': "Month,Product category,Revenue\n" + example_rows,
+  'goal': ''} | tojson }}</script>
+{% endblock %}
+
+{% block foot %}
+<script src="{{ url_for('static', filename='track.js') }}"></script>
+<script>window.PLOTLY_SRC = {{ url_for('plotly_js') | tojson }};</script>
+<script src="{{ url_for('static', filename='start.js') }}"></script>
+{% endblock %}

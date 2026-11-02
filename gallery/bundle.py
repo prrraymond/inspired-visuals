@@ -19,6 +19,7 @@ It is deliberately dumb -- files on disk, read at import. The live path in
 """
 from __future__ import annotations
 
+import functools
 import json
 import pathlib
 
@@ -35,9 +36,19 @@ def available() -> bool:
 
 
 def entries() -> dict:
-    """{chartid: {title, status, caveats, viz_types}} -- what the UI displays."""
+    """
+    {chartid: {title, status, caveats, viz_types}} -- what the UI displays.
+
+    Read once per version of the file: every library card asks, and the file
+    only changes when the bundle is rebuilt. Treat the result as read-only.
+    """
     if not ENTRIES.exists():
         return {}
+    return _entries(ENTRIES.stat().st_mtime_ns)
+
+
+@functools.lru_cache(maxsize=2)
+def _entries(_mtime: int) -> dict:
     return json.loads(ENTRIES.read_text())
 
 

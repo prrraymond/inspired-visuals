@@ -43,10 +43,14 @@ from flask import (Flask, Response, abort, jsonify, redirect, render_template, r
 import bundle
 import catalog
 import chartgen
+import events
 import library
 import previews
+import recommend
 import runs
+import search
 import tabular
+import taxonomy
 from demo_data import demo_frame
 from contract_view import describe_contract, describe_proposal
 from data_contract import derive_contract
@@ -118,50 +122,241 @@ def _globals():
 # --------------------------------------------------------------------------- #
 # library -- choose a chart
 # --------------------------------------------------------------------------- #
+FILTER_KEYS = [g["key"] for g in taxonomy.FILTER_GROUPS]
+
+
+def _search_args() -> dict:
+    """The search state in the URL: shareable, bookmarkable, and the page's only state."""
+    q = (request.args.get("q") or "").strip()[:200]
+    filters = search.clean_filters({k: request.args.getlist(k)[:12] for k in FILTER_KEYS})
+    sort = request.args.get("sort") if request.args.get("sort") in search.SORTS else "relevance"
+    mode = request.args.get("mode") if request.args.get("mode") in search.MODES else None
+    try:
+        page = max(1, int(request.args.get("page") or 1))
+    except ValueError:
+        page = 1
+    return {"q": q, "filters": filters, "sort": sort, "mode": mode, "page": page}
+
+
+def _card(chartid, entry=None, result=None):
+    """One library card: the catalog copy, the preview's real state, and why it matched."""
+    spec = catalog.entry(chartid)
+    if BUNDLED:
+        ok = bundle.preview(chartid) is not None
+        # The row count is for the developer view only; loading the demo data
+        # for every card on every page, to show it to nobody, was waste.
+        df = demo_frame(chartid) if _dev() else None
+        preview = {"ok": ok, "problem": None if ok else "No preview was built for this template.",
+                   "rows": int(len(df)) if df is not None else None}
+        data = bundle.entries().get(chartid)
+        entry = entry or (bundle.Entry(chartid, data) if data else _story_entry(chartid))
+    else:
+        preview = previews.status(chartid)
+    return {"chartid": chartid, "entry": entry, "spec": spec, "preview": preview,
+            "credit": catalog.attribution(chartid), "result": result,
+            "doc": search._ix().by_id.get(chartid)}
+
+
+app.jinja_env.globals["taxonomy_label"] = taxonomy.label
+
+
+@app.template_global()
+def search_url(args: dict, drop=None, clear_filters=False, **over) -> str:
+    """The library URL for `args`, minus one filter or with values replaced."""
+    from urllib.parse import urlencode
+    q = over.get("q", args.get("q"))
+    params = [("q", q)] if q else []
+    if not clear_filters:
+        for g, vals in (args.get("filters") or {}).items():
+            params += [(g, v) for v in vals if (g, v) != drop]
+    for key in ("sort", "mode"):
+        v = over.get(key, args.get(key))
+        if v and not (key == "sort" and v == "relevance"):
+            params.append((key, v))
+    if _dev():
+        params.append(("dev", "1"))
+    return url_for("index") + ("?" + urlencode(params) if params else "")
+
+
 @app.route("/")
 def index():
-    if BUNDLED:
-        data = bundle.entries()
-        entries = [bundle.Entry(cid, data[cid]) for cid in data]
-        error = None
-    else:
+    args = _search_args()
+    browsing = not args["q"] and not args["filters"] and args["sort"] == "relevance"
+    undescribed, error = [], None
+    if not BUNDLED:
+        # Locally the library is read live, and a template nobody has described is
+        # a real state of it -- shown as a card that says so, not silently dropped.
         try:
-            entries, error = library.list_entries(), None
+            undescribed = [e for e in library.list_entries() if catalog.entry(e.chartid) is None]
         except Exception as exc:
-            entries, error = [], f"{type(exc).__name__}: {exc}"
-        # Stories have no Notion row; they are described entirely by the catalog.
-        # Listed regardless of whether Notion answered, since nothing about them needs it.
-        entries = [_story_entry(cid) for cid in catalog.STORY_ORDER] + entries
+            error = f"{type(exc).__name__}: {exc}"
 
-    rank = {cid: i for i, cid in enumerate(catalog.ORDER)}
-    cards, undescribed = [], []
-    for e in entries:
-        spec = catalog.entry(e.chartid)
-        if spec is None:
-            # Not hidden: a template nobody has described is a real state of the
-            # library, and a card that says so is more use than a silent omission.
-            undescribed.append(e)
-            continue
-        # Bundled, a preview exists if its file does. Asking previews.status()
-        # reads the build manifest under gallery/cache/, which is deliberately
-        # not shipped -- so every card reported "this template did not draw"
-        # while the PNG sat right there in the bundle.
-        if BUNDLED:
-            df = demo_frame(e.chartid)
-            preview = {"ok": bundle.preview(e.chartid) is not None,
-                       "problem": None if bundle.preview(e.chartid) else
-                                  "No preview was built for this template.",
-                       "rows": int(len(df)) if df is not None else None}
-        else:
-            preview = previews.status(e.chartid)
-        cards.append({"chartid": e.chartid, "entry": e, "spec": spec,
-                      "preview": preview, "credit": catalog.attribution(e.chartid)})
-    cards.sort(key=lambda c: rank.get(c["chartid"], 99))
-    stories = [c for c in cards if catalog.is_story(c["chartid"])]
-    cards = [c for c in cards if not catalog.is_story(c["chartid"])]
-    return render_template("index.html", stories=stories, cards=cards,
-                           undescribed=undescribed, error=error,
+    limit = search.PAGE * args["page"]
+    res = search.search(args["q"], filters=args["filters"], sort=args["sort"],
+                        mode=args["mode"], limit=limit)
+    cards = [_card(r["id"], result=r) for r in res["results"]]
+    ctx = dict(args=args, res=res, browsing=browsing, error=error, undescribed=undescribed,
+               placeholder_credit=catalog.ATTRIBUTION_PLACEHOLDER,
+               starters=search.starters()[0]["items"] if browsing or not res["total"] else [],
+               more=res["total"] > limit)
+    if browsing:
+        ctx["stories"] = [c for c in cards if catalog.is_story(c["chartid"])]
+        ctx["basics"] = [c for c in cards if not catalog.is_story(c["chartid"])]
+    else:
+        ctx["complete"] = [c for c in cards if c["result"]["complete"]]
+        ctx["partial"] = [c for c in cards if not c["result"]["complete"]]
+        ctx["alternatives"] = [_card(r["id"], result=r)
+                               for r in (res.get("recovery") or {}).get("alternatives", [])]
+    if request.args.get("partial"):
+        return render_template("_results.html", **ctx)
+    return render_template("index.html", **ctx)
+
+
+@app.route("/api/search")
+def api_search():
+    args = _search_args()
+    try:
+        limit = min(100, int(request.args.get("limit") or search.PAGE))
+        offset = max(0, int(request.args.get("offset") or 0))
+    except ValueError:
+        limit, offset = search.PAGE, 0
+    res = search.search(args["q"], filters=args["filters"], sort=args["sort"],
+                        mode=args["mode"], offset=offset, limit=limit)
+    return jsonify(res)
+
+
+@app.route("/api/suggest")
+def api_suggest():
+    return jsonify(search.suggest((request.args.get("q") or "")[:100]))
+
+
+@app.route("/api/similar/<chartid>")
+def api_similar(chartid):
+    if chartid not in search._ix().by_id:
+        abort(404)
+    return jsonify({"chartid": chartid, "similar": search.similar(chartid)})
+
+
+@app.route("/quick/<chartid>")
+def quick(chartid):
+    """The quick look: enough to choose, one click from using it."""
+    doc = search._ix().by_id.get(chartid)
+    if doc is None or catalog.entry(chartid) is None:
+        abort(404)
+    return render_template("_quick.html", c=_card(chartid), doc=doc,
+                           similar=[_card(s["id"], result=s) for s in search.similar(chartid)],
+                           taxonomy=taxonomy,
                            placeholder_credit=catalog.ATTRIBUTION_PLACEHOLDER)
+
+
+# The example on the start page: a monthly measure for a few groups, the case
+# people most often have and least often know which chart to use for.
+_EXAMPLE = [("Electronics", 182, 6.0), ("Apparel", 95, 2.5), ("Home", 120, -1.0),
+            ("Toys", 64, 4.0)]
+
+
+@app.route("/start")
+def start():
+    rows = []
+    for m in range(12):
+        for name, base, trend in _EXAMPLE:
+            season = 30 if name == "Toys" and m in (10, 11) else 0
+            rows.append(f"2024-{m + 1:02d},{name},{round(base + trend * m + season)}")
+    return render_template("start.html", example_rows="\n".join(rows))
+
+
+def _json_body(force: bool = False) -> dict:
+    """
+    The request's JSON object, or {}.
+
+    These endpoints are public. A body that is a list, a string or not JSON at all
+    is a bad request to answer plainly, not an AttributeError to answer with a 500.
+    """
+    body = request.get_json(silent=True, force=force)
+    return body if isinstance(body, dict) else {}
+
+
+def _grid(body: dict) -> tuple[list, list] | None:
+    """(columns, rows) when the body holds a table's shape, else None."""
+    columns, rows = body.get("columns"), body.get("rows")
+    if not isinstance(columns, list) or not isinstance(rows, list):
+        return None
+    if not all(isinstance(r, list) for r in rows):
+        return None
+    if not all(isinstance(c, (str, int, float)) for c in columns):
+        return None
+    return columns, rows
+
+
+def _grid_frame(body: dict):
+    """(frame, problem) from a {columns, rows} body, with the same limits as a render."""
+    grid = _grid(body)
+    if grid is None:
+        return None, "That isn’t a table: expected columns and rows."
+    columns, rows = grid
+    if not columns or not rows:
+        return None, "There is no data to look at yet."
+    too_big = _too_big(columns, rows)
+    if too_big:
+        return None, too_big
+    try:
+        return tabular.from_grid(columns, rows), None
+    except Exception as exc:
+        return None, f"could not read the table: {exc}"
+
+
+@app.route("/api/recommend", methods=["POST"])
+def api_recommend():
+    """Profile a table and return the templates that drew it, best first."""
+    body = _json_body()
+    df, problem = _grid_frame(body)
+    if problem:
+        return jsonify({"ok": False, "problem": problem}), 400
+    out = recommend.recommend(df, (body.get("q") or "")[:200])
+    return jsonify({"ok": True, **out})
+
+
+@app.route("/api/rerank", methods=["POST"])
+def api_rerank():
+    """
+    Re-order charts that already drew, for a new stated goal.
+
+    Takes the scores /api/recommend returned and the goal; draws nothing and
+    needs no data, so typing a goal costs a search, not a render per template.
+    """
+    body = _json_body()
+    raw = body.get("compat")
+    if not isinstance(raw, dict):
+        return jsonify({"ok": False, "problem": "Nothing to re-order."}), 400
+    compat = {}
+    for cid, score in list(raw.items())[:100]:
+        if isinstance(cid, str) and isinstance(score, (int, float)) and math.isfinite(score):
+            compat[cid] = {"score": max(0.0, min(1.0, float(score)))}
+    q = body.get("q") if isinstance(body.get("q"), str) else ""
+    order = recommend.rank(compat, q[:200])
+    return jsonify({"ok": True, "recommendations": order["recommendations"],
+                    "others": order["others"], "query": order["query"]})
+
+
+@app.route("/api/prepare/<chartid>", methods=["POST"])
+def api_prepare(chartid):
+    """Arrange a person's table for one template -- the workspace's way in with data."""
+    if catalog.entry(chartid) is None:
+        abort(404)
+    body = _json_body()
+    df, problem = _grid_frame(body)
+    if problem:
+        return jsonify({"ok": False, "problem": problem}), 400
+    mapping = body.get("mapping") if isinstance(body.get("mapping"), dict) else None
+    return jsonify(recommend.prepare_for(chartid, df, mapping))
+
+
+@app.route("/api/events", methods=["POST"])
+def api_events():
+    payload = _json_body(force=True)
+    # Vercel's log drain keeps stdout; only a local run also writes the file.
+    events.record(payload, local=not os.environ.get("VERCEL"))
+    return ("", 204)
 
 
 def _story_entry(chartid):
@@ -268,7 +463,9 @@ def workspace(chartid):
             entry = library.get_entry(chartid)
         except Exception:
             entry = None
-    return render_template("workspace.html", chartid=chartid, spec=spec,
+    similar = [_card(s["id"], result=s) for s in search.similar(chartid)] \
+        if chartid in search._ix().by_id else []
+    return render_template("workspace.html", chartid=chartid, spec=spec, similar=similar,
                            state=state, entry=entry, credit=catalog.attribution(chartid),
                            story=catalog.is_story(chartid),
                            placeholder_credit=catalog.ATTRIBUTION_PLACEHOLDER)
@@ -301,8 +498,12 @@ def api_render(chartid):
     edit and the chart it produces, and a reload that never shows someone else's data.
     """
     _, src = _template_for(chartid)
-    body = request.get_json(silent=True) or {}
-    columns, rows = body.get("columns") or [], body.get("rows") or []
+    body = _json_body()
+    grid = _grid(body)
+    if grid is None:
+        return jsonify({"ok": False, "stage": "data",
+                        "problems": ["That isn’t a table: expected columns and rows."]}), 400
+    columns, rows = grid
     too_big = _too_big(columns, rows)
     if too_big:
         return jsonify({"ok": False, "stage": "data", "problems": [too_big]}), 413
@@ -328,7 +529,7 @@ def api_render(chartid):
 @app.route("/api/parse", methods=["POST"])
 def api_parse():
     """Turn pasted text into a grid. Parsing failures are messages, not stack traces."""
-    body = request.get_json(silent=True) or {}
+    body = _json_body()
     text = body.get("text") or ""
     header = body.get("header")
     try:

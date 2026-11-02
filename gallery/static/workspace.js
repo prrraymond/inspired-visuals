@@ -36,6 +36,13 @@
     // asking for the data again.
     paste: null,
     binding: null,
+    // A dataset brought in from search or "Start with data": the person's table
+    // as they gave it (`source`), and how it was arranged for this template
+    // (`prepared`: the steps taken and which column fills which role).
+    source: null,
+    prepared: null,
+    userData: false,
+    reported: false,
   };
   const pristine = JSON.parse(JSON.stringify({ columns: state.columns, kinds: state.kinds, rows: state.rows }));
 
@@ -420,7 +427,7 @@
       }),
     })
       .then((r) => r.json())
-      .then(showResult)
+      .then((res) => { showResult(res); reportRender(res); })
       .catch((e) => showResult({ ok: false, problems: [String(e)] }))
       .finally(() => {
         inflight = false;
@@ -489,6 +496,8 @@
     state.kinds = pristine.kinds.slice();
     state.rows = pristine.rows.map((r) => r.slice());
     state.paste = null;
+    state.prepared = null;
+    state.userData = false;
     renderGrid();
     redraw();
   });
@@ -596,6 +605,7 @@
   // wrong chart -- this notice is the only thing that catches it, which is why
   // it appears every time and not only when something failed.
   function bindingNotice() {
+    if (state.prepared) return preparedNotice();
     if (!state.paste || !state.binding) return "";
     const b = state.binding;
     const used = b.roles.map((r) =>
@@ -631,6 +641,117 @@
     parsePaste(document.getElementById("paste").value, null);
   });
 
+  // ------------------------------------------------- data from elsewhere ---
+  // Arriving from search or "Start with data" with a table in this tab. The
+  // server arranges it for this template -- the same arrangement the
+  // recommendation was checked with -- and says what it did.
+  function readSaved() {
+    try { return JSON.parse(sessionStorage.getItem("chartgen.data") || "null"); }
+    catch (e) { return null; }
+  }
+
+  function saveSource(grid, header, source) {
+    try {
+      sessionStorage.setItem("chartgen.data", JSON.stringify({
+        columns: grid.columns, kinds: grid.kinds, rows: grid.rows, header: header,
+        source: source }));
+    } catch (e) { /* too large to carry: it still works on this page */ }
+  }
+
+  function prepareFrom(source, mapping) {
+    state.source = source;
+    el.chartState.textContent = "arranging your data…";
+    return fetch("/api/prepare/" + encodeURIComponent(CHART_ID), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ columns: source.columns, rows: source.rows, mapping: mapping || null }),
+    })
+      .then((r) => r.json())
+      .then((res) => {
+        if (!res.ok) {
+          state.prepared = null;
+          el.chartState.textContent = "";
+          el.notes.innerHTML = '<div class="note error"><p>Your data doesn’t fit this chart: ' +
+            esc(res.problem) + '</p><p class="note-hint">It is showing its sample data. ' +
+            '<a href="/start?data=session">See which charts fit your data</a>.</p></div>';
+          return;
+        }
+        state.prepared = { steps: res.steps, mapping: res.mapping, ambiguous: res.ambiguous };
+        // The template's sample words describe its sample data, not this table.
+        // Words we wrote follow the columns; words the person wrote stay theirs.
+        if (res.captions) {
+          const auto = state.autoCaptions || {};
+          Object.keys(res.captions).forEach((k) => {
+            const ours = !mapping || state.captions[k] === auto[k];
+            if (ours && (k in state.captions || state.slots.indexOf(k) >= 0)) {
+              state.captions[k] = res.captions[k];
+            }
+          });
+          state.autoCaptions = res.captions;
+          renderCaptions();
+        }
+        state.columns = res.grid.columns;
+        state.kinds = res.grid.kinds;
+        state.rows = res.grid.rows;
+        state.paste = null;
+        state.userData = true;
+        state.reported = false;
+        renderGrid();
+        redraw();
+      })
+      .catch(() => { el.chartState.textContent = ""; });
+  }
+
+  function preparedNotice() {
+    const p = state.prepared;
+    const steps = (p.steps || []).map((x) =>
+      "<li>" + esc(x.text) + (x.confirm ? " <i>Check this is right.</i>" : "") + "</li>").join("");
+    const roles = (p.mapping || []).map((m, i) => {
+      const opts = [m.column].concat(m.alternatives || []);
+      return '<li><label><b>' + esc(m.label) + "</b> ← " +
+        (opts.length > 1
+          ? '<select data-map-role="' + esc(m.role) + '" data-map-type="' + esc(m.type) + '">' +
+            opts.map((o) => '<option value="' + esc(o) + '"' + (o === m.column ? " selected" : "") +
+              ">" + esc(o) + "</option>").join("") + "</select>"
+          : "“" + esc(m.column) + "”") + "</label></li>";
+    }).join("");
+    return '<div class="note info binding">' +
+      "<p>Your data, arranged for this chart:</p><ul>" + roles + "</ul>" +
+      (steps ? '<ul class="steps">' + steps + "</ul>" : "") +
+      "<p class='note-hint'>Change a column above and the chart redraws. " +
+      "<a href=\"/start?data=session\">See other charts for this data</a>.</p></div>";
+  }
+
+  el.notes.addEventListener("change", (ev) => {
+    const sel = ev.target.closest("select[data-map-role]");
+    if (!sel || !state.source || !state.prepared) return;
+    const mapping = {};
+    el.notes.querySelectorAll("select[data-map-role]").forEach((s) => { mapping[s.dataset.mapRole] = s.value; });
+    track("mapping_changed", { template: CHART_ID, role_type: sel.dataset.mapType });
+    prepareFrom(state.source, mapping);
+  });
+
+  // ------------------------------------------------------------- events ---
+  const TR = window.ChartGenTrack;
+  function track(name, props) { if (TR) TR.track(name, props); }
+
+  function reportRender(res) {
+    if (!state.userData || state.reported) return;
+    state.reported = true;
+    track("render_attempted", { template: CHART_ID, with_user_data: true });
+    if (res.ok) {
+      let first = false;
+      try {
+        first = !sessionStorage.getItem("chartgen.firstChart");
+        if (first) sessionStorage.setItem("chartgen.firstChart", CHART_ID);
+      } catch (e) { /* unlinked */ }
+      track("render_succeeded", { template: CHART_ID, with_user_data: true, first: first,
+                                  since_start_ms: TR ? TR.sinceStart() : undefined });
+    } else {
+      track("render_failed", { template: CHART_ID, with_user_data: true, stage: res.stage || "unknown" });
+    }
+  }
+
   // `header` null lets the server decide; true/false is the person overriding it.
   function parsePaste(text, header) {
     fetch("/api/parse", {
@@ -642,9 +763,16 @@
       .then((res) => {
         if (!res.ok) { alertInline(res.problem); return; }
         state.paste = { text: text, header: res.header };
+        state.prepared = null;
         state.columns = res.grid.columns;
         state.kinds = res.grid.kinds;
         state.rows = res.grid.rows;
+        // Kept for this tab, so the next chart opened from here starts with it.
+        saveSource(res.grid, res.header, "paste");
+        state.source = res.grid;
+        carryData();
+        state.userData = true;
+        state.reported = false;
         renderGrid();
         redraw();
       });
@@ -731,4 +859,35 @@
   renderNeeds();
   renderFormat();
   showResult(boot);
+
+  // Back to the results this chart was found in, not to the top of the library.
+  const back = document.querySelector("a.back");
+  try {
+    const qs = sessionStorage.getItem("chartgen.search");
+    if (back && qs) { back.href = "/?" + qs; back.textContent = "← Back to results"; }
+  } catch (e) { /* no session */ }
+
+  // A dataset in this tab travels to every similar chart opened from here --
+  // one brought in from elsewhere, or one pasted on this page just now.
+  function carryData() {
+    if (!readSaved()) return;
+    document.querySelectorAll("a[data-carry]").forEach((a) => {
+      a.href = a.pathname + "?data=session";
+    });
+    const tryOthers = document.getElementById("try-others");
+    if (tryOthers) tryOthers.hidden = false;
+  }
+  const saved = readSaved();
+  carryData();
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest("a[data-carry]");
+    if (!a) return;
+    const carrying = a.search.indexOf("data=session") >= 0;
+    track(carrying ? "recommendation_changed" : "similar_selected",
+          carrying ? { template: a.dataset.carry, from_template: CHART_ID }
+                   : { template: a.dataset.carry, from_template: CHART_ID, position: +a.dataset.pos || 0 });
+  });
+  if (new URLSearchParams(location.search).get("data") === "session" && saved && saved.columns) {
+    prepareFrom(saved, null);
+  }
 })();

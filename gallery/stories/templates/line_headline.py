@@ -82,6 +82,10 @@ def build_figure(df):
     pad = (hi - lo) * 0.06 or 1
     step = _nice_ceiling((hi - lo) / 5)
     floor = 0 if FILL else lo - pad
+    # Filled to zero, a series far from zero with a narrow range made hundreds of
+    # rules (one add_hline each, and each slower than the last). Keep it readable.
+    if (hi + pad - floor) / step > 12:
+        step = _nice_ceiling((hi + pad - floor) / 5)
     ticks = [x for x in np.arange(math.floor(floor / step) * step, hi + pad, step) if x >= floor]
 
     fig = go.Figure(go.Scatter(

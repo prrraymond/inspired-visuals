@@ -1,0 +1,80 @@
+{# One library card. `c` is app._card(): catalog copy, preview state, and -- from a
+   search -- why it matched. The card is a link to the workspace; Quick look is a
+   separate button beside it, never nested inside the link. #}
+{% macro card(c, dev=False, position=0, from_='library') %}
+  {% set r = c.result %}
+  {% set ready = (not c.doc) or c.doc.readiness.key == 'ready' %}
+  <article class="card{{ '' if ready else ' card-flat' }}" data-id="{{ c.chartid }}">
+    {% if ready %}
+    <a class="card-link" href="{{ url_for('workspace', chartid=c.chartid) }}"
+       data-select="{{ c.chartid }}" data-pos="{{ position }}" data-from="{{ from_ }}">
+    {% else %}
+    <div class="card-link">
+    {% endif %}
+      {% if c.preview.ok %}
+        <figure class="shot">
+          <img src="{{ url_for('preview_image', chartid=c.chartid) }}"
+               alt="{{ c.spec.name }}{{ '' if c.spec.story else ' drawn with sample data' }}"
+               loading="lazy" decoding="async" width="640" height="380">
+        </figure>
+      {% else %}
+        <div class="shot empty">
+          <p class="empty-h">Preview unavailable</p>
+          <p class="empty-d">{{ c.preview.problem or 'This template did not draw.' }}</p>
+        </div>
+      {% endif %}
+
+      <div class="card-body">
+        <h2>{{ c.spec.name }}</h2>
+        <p class="form">{{ c.spec.form }}</p>
+        <p class="job">{{ c.spec.job }}</p>
+        {% if r and r.why %}
+          <p class="why"><span class="sr-only">Matches </span>{{ r.why | join(' · ') }}</p>
+        {% endif %}
+        {% if r and r.missing %}
+          <p class="missing">Doesn’t have: {{ r.missing | join(', ') | lower }}</p>
+        {% endif %}
+        {% for n in (r.notes if r else []) %}<p class="missing">{{ n }}</p>{% endfor %}
+        <div class="tags">
+          {% for t in c.spec.traits %}<span class="tag">{{ t }}</span>{% endfor %}
+        </div>
+        {% if ready %}
+          <p class="card-cta">{{ 'Make it yours' if c.spec.story else 'Use this template' }} <span aria-hidden="true">&rarr;</span></p>
+        {% else %}
+          <p class="card-cta not-ready"><span class="pill warn">Not ready yet</span> {{ c.doc.readiness.reason }}</p>
+        {% endif %}
+        <p class="credit">{% if c.credit.original %}Original design{% else %}Design adapted from: {% if c.credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>{% else %}{{ c.credit.designer }}{% endif %}{% endif %}</p>
+      </div>
+    {% if ready %}</a>{% else %}</div>{% endif %}
+
+    <button type="button" class="quick-btn" data-quick="{{ c.chartid }}" data-pos="{{ position }}"
+            aria-haspopup="dialog">Quick look<span class="sr-only">: {{ c.spec.name }}</span></button>
+
+    {% if dev %}
+    <div class="devbox">
+      <ul class="facts">
+        <li><span>Chart id</span><span>{{ c.chartid }}</span></li>
+        {% if c.spec.story %}
+        <li><span>Template</span><span>{{ c.spec.template }}</span></li>
+        <li><span>Adapted from</span><span>{{ c.spec.attribution.source_chart or '—' }}{% if c.spec.attribution.source_chart and not c.spec.attribution.confirmed %} (unconfirmed){% endif %}</span></li>
+        {% elif c.entry %}
+        <li><span>Notion title</span><span>{{ c.entry.title }}</span></li>
+        <li><span>Status</span><span>{{ c.entry.status or '—' }}</span></li>
+        <li><span>Caveats</span><span>{{ c.entry.caveats | length }}</span></li>
+        {% endif %}
+        <li><span>Rows</span><span>{{ c.preview.rows or '—' }}</span></li>
+        {% if r %}
+        <li><span>Score</span><span>{{ r.score }}</span></li>
+        <li><span>Components</span><span class="mono">{% for k, v in r.components.items() %}{{ k[:3] }} {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</span></li>
+        {% endif %}
+        {% if c.doc %}
+        <li><span>Metadata</span><span>{{ (c.doc.completeness.score * 100) | int }}% complete</span></li>
+        {% endif %}
+      </ul>
+      {% if not c.spec.story %}
+      <a class="devlink" href="{{ url_for('detail', chartid=c.chartid) }}">Inspect entry &rarr;</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </article>
+{% endmacro %}

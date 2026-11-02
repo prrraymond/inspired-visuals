@@ -129,6 +129,22 @@
   </aside>
 </div>
 
+{% if similar %}
+<section class="similar ws-similar" aria-labelledby="ws-similar-h">
+  <div class="panel-head"><h3 id="ws-similar-h">Similar charts</h3>
+    <a class="hint" id="try-others" href="{{ url_for('start') }}?data=session" hidden>Which charts fit your data?</a></div>
+  <ul class="similar-list">
+    {% for s in similar %}
+      <li><a class="sim" href="{{ url_for('workspace', chartid=s.chartid) }}" data-carry="{{ s.chartid }}" data-pos="{{ loop.index }}">
+        {% if s.preview.ok %}<img src="{{ url_for('preview_image', chartid=s.chartid) }}" alt="" loading="lazy" width="200" height="120">{% endif %}
+        <span class="sim-name">{{ s.spec.name }}</span>
+        <span class="sim-why">{{ s.result.reasons | join(' · ') }}</span></a></li>
+    {% endfor %}
+  </ul>
+  <p class="panel-note">Opening one keeps your data; it is checked again against that chart.</p>
+</section>
+{% endif %}
+
 <dialog id="replace" class="sheet">
   <form method="dialog">
     <h3>Replace the data</h3>
@@ -146,5 +162,6 @@
 
 <script id="bootstrap" type="application/json">{{ state | tojson }}</script>
 <script>window.CHART_ID = {{ chartid | tojson }};</script>
+<script src="{{ url_for('static', filename='track.js') }}"></script>
 <script src="{{ url_for('static', filename='workspace.js') }}"></script>
 {% endblock %}

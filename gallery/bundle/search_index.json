@@ -1,0 +1,2641 @@
+{
+ "docs": [
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Compare how several measures moved from the same starting point, even when one runs far ahead of the rest.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "line"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "line traces",
+    "key": "line",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "draws 6 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "4 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "3 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Indexed lines on a split axis",
+   "guidance": {
+    "provenance": "authored",
+    "series": [
+     2,
+     6
+    ]
+   },
+   "id": "story-stocks-vs-mood",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "comparison",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "before_after",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 3,
+    "data_annotations": 4,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 2,
+    "reference_lines": 3,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 6,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per period per series \u2014 a date, the series name and its value. Each series is indexed to 100 at the first period they all share.",
+   "preview": "/preview/story-stocks-vs-mood.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "month",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "month"
+    },
+    {
+     "kind": "text",
+     "label": "series",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "series"
+    },
+    {
+     "kind": "number",
+     "label": "value",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "value"
+    }
+   ],
+   "shape": {
+    "key": "time_series_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Indexed lines on a split axis"
+    ],
+    "template": "split_axis"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.5,
+     "evidence": "opens with a real headline and real data",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Stocks soared. The public's mood didn't.",
+   "traits": [
+    "Indexed to 100",
+    "Split axis",
+    "Several series"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show where one measure stands now, and how far it has moved over the past year, in the headline itself.",
+   "designer": "The New York Times",
+   "designer_confirmed": true,
+   "families": [
+    "area",
+    "line"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "filled line trace",
+    "key": "area",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "5 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Line with a headline change",
+   "guidance": {
+    "provenance": "authored",
+    "series": [
+     1,
+     1
+    ]
+   },
+   "id": "story-subway-recovery",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "before_after",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 2,
+    "data_annotations": 0,
+    "filled": true,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 5,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 1,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "number"
+   ],
+   "needs_text": "One row per date \u2014 a date and a number.",
+   "preview": "/preview/story-subway-recovery.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "date",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "date"
+    },
+    {
+     "kind": "number",
+     "label": "entries daily avg",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "entries_daily_avg"
+    }
+   ],
+   "shape": {
+    "key": "time_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-774380",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Line with a headline change"
+    ],
+    "template": "line_headline"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "2 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "design adapted from The New York Times",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.7,
+     "evidence": "the catalog says it calls out a point",
+     "key": "highlight",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "The subway's long climb back",
+   "traits": [
+    "One series",
+    "Latest date",
+    "Change over a year"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show how a rate varies from state to state, shaded from low to high.",
+   "designer": "The New York Times",
+   "designer_confirmed": false,
+   "families": [
+    "choropleth"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "draws a choropleth trace",
+    "key": "choropleth",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "U.S. state map",
+     "key": "geographic",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Shaded state map",
+   "guidance": {
+    "provenance": "authored"
+   },
+   "id": "story-nfl-home-states",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes U.S. states",
+     "key": "geographic",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 3,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": true,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 0,
+    "reference_lines": 0,
+    "stacked": false,
+    "trace_types": [
+     "choropleth"
+    ],
+    "traces": 1,
+    "values_on_marks": false
+   },
+   "needs": [
+    "state",
+    "number"
+   ],
+   "needs_text": "One row per state \u2014 a two-letter state code and a number. A third column with the state's name is optional; it is shown on hover.",
+   "preview": "/preview/story-nfl-home-states.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "state code",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "state_code"
+    },
+    {
+     "kind": "number",
+     "label": "players per million",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "players_per_million"
+    },
+    {
+     "kind": "text",
+     "label": "state name",
+     "optional": true,
+     "position": 3,
+     "provenance": "verified",
+     "role": "state_name"
+    }
+   ],
+   "shape": {
+    "key": "state_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-0AC21B",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Shaded state map"
+    ],
+    "template": "choropleth_scale"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.6,
+     "evidence": "design adapted from The New York Times (match not yet confirmed)",
+     "key": "editorial",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Where NFL players grew up",
+   "traits": [
+    "U.S. states",
+    "One rate",
+    "Single-hue scale"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show how a total is divided among groups, and how the split shifts over time.",
+   "designer": "The New York Times",
+   "designer_confirmed": false,
+   "families": [
+    "stacked_area",
+    "area"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "line traces stacked into areas",
+    "key": "stacked_area",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "draws 6 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "stacked",
+     "key": "stacked",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "5 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "the catalog describes it as shares of 100",
+     "key": "shares",
+     "provenance": "authored"
+    }
+   ],
+   "form": "Stacked area, shares of 100",
+   "guidance": {
+    "provenance": "authored",
+    "series": [
+     2,
+     8
+    ]
+   },
+   "id": "story-stock-ownership",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "stacks parts into a whole",
+     "key": "part_to_whole",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 12,
+    "data_annotations": 5,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": true,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 6,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per period per group \u2014 a date or year, the group, and a number. Groups stack in the order they first appear, first at the bottom.",
+   "preview": "/preview/story-stock-ownership.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "number",
+     "label": "year",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "year"
+    },
+    {
+     "kind": "text",
+     "label": "income group",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "income_group"
+    },
+    {
+     "kind": "number",
+     "label": "share of stock owners",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "share_of_stock_owners"
+    }
+   ],
+   "shape": {
+    "key": "time_series_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-F3CC10",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Stacked area, shares of 100"
+    ],
+    "template": "stacked_area"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "12 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.6,
+     "evidence": "design adapted from The New York Times (match not yet confirmed)",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Who owns stock, by income",
+   "traits": [
+    "Shares of 100",
+    "Over time",
+    "Bands labelled in place"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Compare how each group divides into the same ordered parts.",
+   "designer": "Pew Research Center",
+   "designer_confirmed": false,
+   "families": [
+    "stacked_bar",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "bar traces in stacked mode",
+    "key": "stacked_bar",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "draws 6 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "horizontal bars",
+     "key": "horizontal",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "stacked",
+     "key": "stacked",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "values printed on the marks",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "the catalog describes it as shares of 100",
+     "key": "shares",
+     "provenance": "authored"
+    }
+   ],
+   "form": "Stacked bars, shares of 100",
+   "guidance": {
+    "categories": [
+     2,
+     20
+    ],
+    "parts": [
+     2,
+     7
+    ],
+    "provenance": "authored"
+   },
+   "id": "story-education-states",
+   "intents": [
+    {
+     "confidence": 0.9,
+     "evidence": "stacks parts into a whole",
+     "key": "part_to_whole",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "h",
+    "colours": 6,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": false,
+    "legend": true,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": true,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 6,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group per part \u2014 the group, the part, and a number. Bars and parts keep the order they first appear in.",
+   "preview": "/preview/story-education-states.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "name",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "name"
+    },
+    {
+     "kind": "text",
+     "label": "education",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "education"
+    },
+    {
+     "kind": "number",
+     "label": "share pct",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "share_pct"
+    }
+   ],
+   "shape": {
+    "key": "two_categories_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-167E58",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Stacked bars, shares of 100"
+    ],
+    "template": "stacked_bar"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "6 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.6,
+     "evidence": "design adapted from Pew Research Center (match not yet confirmed)",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "values on the marks",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "How much school adults have finished",
+   "traits": [
+    "Shares of 100",
+    "Ordered parts",
+    "Values in the bars"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show how a whole splits across groups, and two parts within each group.",
+   "designer": "The New York Times",
+   "designer_confirmed": false,
+   "families": [
+    "stacked_bar",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "bar traces in stacked mode",
+    "key": "stacked_bar",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "draws 2 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "vertical bars",
+     "key": "vertical",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "stacked",
+     "key": "stacked",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "values printed on the marks",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Stacked bars with a share on top",
+   "guidance": {
+    "categories": [
+     2,
+     20
+    ],
+    "parts": [
+     2,
+     7
+    ],
+    "provenance": "authored"
+   },
+   "id": "story-owner-renter",
+   "intents": [
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "part_to_whole",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "v",
+    "colours": 2,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": true,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 2,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group per part \u2014 the group, the part, and a number. Name the parts in the title and they are coloured to match.",
+   "preview": "/preview/story-owner-renter.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "education",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "education"
+    },
+    {
+     "kind": "text",
+     "label": "tenure",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "tenure"
+    },
+    {
+     "kind": "number",
+     "label": "estimate",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "estimate"
+    }
+   ],
+   "shape": {
+    "key": "two_categories_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-131830",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Stacked bars with a share on top"
+    ],
+    "template": "stacked_bar"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "2 colour(s), no legend, 2 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.6,
+     "evidence": "design adapted from The New York Times (match not yet confirmed)",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "values on the marks",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Owners and renters, by education",
+   "traits": [
+    "Two parts",
+    "Share of the total",
+    "Legend in the title"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Give each group its own panel on the same scale, so both their size and their shape over time compare at a glance.",
+   "designer": "The New York Times",
+   "designer_confirmed": true,
+   "families": [
+    "small_multiples"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "draws 5 panels",
+    "key": "small_multiples",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "draws 5 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "5 panels",
+     "key": "small_multiples",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Small multiples",
+   "guidance": {
+    "panels": [
+     2,
+     12
+    ],
+    "provenance": "authored"
+   },
+   "id": "story-311-boroughs",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 8,
+    "data_annotations": 0,
+    "filled": true,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 5,
+    "reference_lines": 0,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 5,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per date per group \u2014 a date, the group, and a number.",
+   "preview": "/preview/story-311-boroughs.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "date",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "date"
+    },
+    {
+     "kind": "text",
+     "label": "borough",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "borough"
+    },
+    {
+     "kind": "number",
+     "label": "requests",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "requests"
+    }
+   ],
+   "shape": {
+    "key": "time_series_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-F846C9",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Small multiples"
+    ],
+    "template": "small_multiples"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "8 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "design adapted from The New York Times",
+     "key": "editorial",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "NYC 311 requests, borough by borough",
+   "traits": [
+    "One panel per group",
+    "Shared scale",
+    "Over time"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Compare the shape of several series over time when their sizes are too different to share one scale.",
+   "designer": "The New York Times",
+   "designer_confirmed": true,
+   "families": [
+    "small_multiples"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "draws 5 panels",
+    "key": "small_multiples",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "draws 5 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "5 panels",
+     "key": "small_multiples",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Small multiples, each on its own scale",
+   "guidance": {
+    "panels": [
+     2,
+     12
+    ],
+    "provenance": "authored"
+   },
+   "id": "story-subway-boroughs",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 8,
+    "data_annotations": 0,
+    "filled": true,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 5,
+    "reference_lines": 0,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 5,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per date per group \u2014 a date, the group, and a number.",
+   "preview": "/preview/story-subway-boroughs.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "date",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "date"
+    },
+    {
+     "kind": "text",
+     "label": "borough",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "borough"
+    },
+    {
+     "kind": "number",
+     "label": "entries",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "entries"
+    }
+   ],
+   "shape": {
+    "key": "time_series_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-F846C9",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Small multiples, each on its own scale"
+    ],
+    "template": "small_multiples"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "8 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "design adapted from The New York Times",
+     "key": "editorial",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Subway entries, borough by borough",
+   "traits": [
+    "One panel per group",
+    "Own scale each",
+    "Over time"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show how a total is divided among groups, and how the split shifts over time.",
+   "designer": "The New York Times",
+   "designer_confirmed": false,
+   "families": [
+    "stacked_area",
+    "area"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "line traces stacked into areas",
+    "key": "stacked_area",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "draws 5 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "stacked",
+     "key": "stacked",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "4 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "the catalog describes it as shares of 100",
+     "key": "shares",
+     "provenance": "authored"
+    }
+   ],
+   "form": "Stacked area, shares of 100",
+   "guidance": {
+    "provenance": "authored",
+    "series": [
+     2,
+     8
+    ]
+   },
+   "id": "story-311-share",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "stacks parts into a whole",
+     "key": "part_to_whole",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 10,
+    "data_annotations": 4,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": true,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 5,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per date per group \u2014 a date, the group, and a number. Groups stack in the order they first appear, first at the bottom.",
+   "preview": "/preview/story-311-share.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "date",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "date"
+    },
+    {
+     "kind": "text",
+     "label": "borough",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "borough"
+    },
+    {
+     "kind": "number",
+     "label": "requests",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "requests"
+    }
+   ],
+   "shape": {
+    "key": "time_series_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-F3CC10",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Stacked area, shares of 100"
+    ],
+    "template": "stacked_area"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "10 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.6,
+     "evidence": "design adapted from The New York Times (match not yet confirmed)",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Each borough's share of 311",
+   "traits": [
+    "Shares of 100",
+    "Over time",
+    "Bands labelled in place"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "human review of tags"
+    ],
+    "score": 0.83
+   },
+   "description": "Show where one measure stands now, and how far it has moved over the past year, in the headline itself.",
+   "designer": "The New York Times",
+   "designer_confirmed": true,
+   "families": [
+    "line"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "line traces",
+    "key": "line",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "its first column is a date",
+     "key": "time_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "3 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Line with a headline change",
+   "guidance": {
+    "provenance": "authored",
+    "series": [
+     1,
+     1
+    ]
+   },
+   "id": "story-sp500-year",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes dates, so it shows change over time",
+     "key": "change",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "before_after",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 1,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 3,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 1,
+    "values_on_marks": false
+   },
+   "needs": [
+    "date",
+    "number"
+   ],
+   "needs_text": "One row per date \u2014 a date and a number.",
+   "preview": "/preview/story-sp500-year.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "date",
+     "label": "date",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "date"
+    },
+    {
+     "kind": "number",
+     "label": "close",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "close"
+    }
+   ],
+   "shape": {
+    "key": "time_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": "CHT-774380",
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Line with a headline change"
+    ],
+    "template": "line_headline"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "1 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.9,
+     "evidence": "design adapted from The New York Times",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.7,
+     "evidence": "the catalog says it calls out a point",
+     "key": "highlight",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "The S&P 500's year",
+   "traits": [
+    "One series",
+    "Latest date",
+    "Change over a year"
+   ]
+  },
+  {
+   "added": "2026-10-26T20:15:32-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Rank a handful of groups by one number, with the number printed on every bar.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "column",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "vertical bar trace",
+    "key": "column",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "vertical bars",
+     "key": "vertical",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "values printed on the marks",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "1 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Bar chart with values",
+   "guidance": {
+    "categories": [
+     2,
+     12
+    ],
+    "provenance": "authored"
+   },
+   "id": "story-311-week",
+   "intents": [
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "ranking",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "v",
+    "colours": 5,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 1,
+    "stacked": false,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 1,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group \u2014 a group name and a number.",
+   "preview": "/preview/story-311-week.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "borough",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "borough"
+    },
+    {
+     "kind": "number",
+     "label": "requests",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "requests"
+    }
+   ],
+   "shape": {
+    "key": "category_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": null,
+    "notion_viz_types": [
+     "Bar chart with values"
+    ],
+    "template": "bar_values"
+   },
+   "story": true,
+   "styles": [
+    {
+     "confidence": 0.8,
+     "evidence": "5 distinct colours",
+     "key": "colorful",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.5,
+     "evidence": "opens with a real headline and real data",
+     "key": "editorial",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "values on the marks",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "One week of 311, by borough",
+   "traits": [
+    "Largest first",
+    "Every bar labelled",
+    "One colour each"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Show how a measure climbs or falls across groups that have a natural order.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "column",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "vertical bar trace",
+    "key": "column",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "vertical bars",
+     "key": "vertical",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "2 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Bar chart",
+   "guidance": {
+    "categories": [
+     3,
+     25
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-77B304",
+   "intents": [
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "ranking",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "v",
+    "colours": 1,
+    "data_annotations": 2,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": false,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 1,
+    "values_on_marks": false
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group \u2014 a group name and a number.",
+   "preview": "/preview/CHT-77B304.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "group",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "group"
+    },
+    {
+     "kind": "number",
+     "label": "value",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "value"
+    }
+   ],
+   "shape": {
+    "key": "category_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Vertical Bar Chart"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "1 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.7,
+     "evidence": "the catalog says it calls out a point",
+     "key": "highlight",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Ranked comparison",
+   "traits": [
+    "Ordered groups",
+    "One measure",
+    "Ends called out"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Show which groups gained and which lost, across groups that have a natural order.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "diverging_bar",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "bars with negative values either side of a zero line",
+    "key": "diverging_bar",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "vertical bars",
+     "key": "vertical",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "10 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "1 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Bar chart around zero",
+   "guidance": {
+    "categories": [
+     3,
+     25
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-BC77C6",
+   "intents": [
+    {
+     "confidence": 0.85,
+     "evidence": "values either side of a reference",
+     "key": "deviation",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "ranking",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "v",
+    "colours": 2,
+    "data_annotations": 10,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": true,
+    "panels": 1,
+    "reference_lines": 1,
+    "stacked": false,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 1,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group \u2014 a group name and a number that may be negative.",
+   "preview": "/preview/CHT-BC77C6.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "group",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "group"
+    },
+    {
+     "kind": "number",
+     "label": "change",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "change"
+    }
+   ],
+   "shape": {
+    "key": "category_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Vertical Bar Chart"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "2 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Gains and losses",
+   "traits": [
+    "Above/below zero",
+    "Ordered groups",
+    "Every bar labelled"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Compare how a two-way split differs between groups.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "stacked_bar",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "bar traces in stacked mode",
+    "key": "stacked_bar",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "draws 2 series",
+     "key": "multi_series",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "horizontal bars",
+     "key": "horizontal",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "stacked",
+     "key": "stacked",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "2 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "the catalog describes it as shares of 100",
+     "key": "shares",
+     "provenance": "authored"
+    }
+   ],
+   "form": "Stacked bar",
+   "guidance": {
+    "categories": [
+     2,
+     15
+    ],
+    "parts": [
+     2,
+     2
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-26F750",
+   "intents": [
+    {
+     "confidence": 0.9,
+     "evidence": "stacks parts into a whole",
+     "key": "part_to_whole",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "h",
+    "colours": 2,
+    "data_annotations": 2,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 0,
+    "stacked": true,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 2,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per group \u2014 a group name and two numbers that add up to 100.",
+   "preview": "/preview/CHT-26F750.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "group",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "group"
+    },
+    {
+     "kind": "number",
+     "label": "share first",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "share_first"
+    },
+    {
+     "kind": "number",
+     "label": "share second",
+     "optional": false,
+     "position": 3,
+     "provenance": "verified",
+     "role": "share_second"
+    }
+   ],
+   "shape": {
+    "key": "category_two_values",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Horizontal Stacked Bar Chart"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "2 colour(s), no legend, 2 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Two-part split",
+   "traits": [
+    "Two parts",
+    "Several groups",
+    "Shares of 100"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Show how a measure moves above and below a reference level across an ordered range.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "line"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "line traces",
+    "key": "line",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "4 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "3 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Line chart",
+   "guidance": {
+    "positions": [
+     3,
+     500
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-3389CA",
+   "intents": [
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "deviation",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "target",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.6,
+     "evidence": "line charts usually serve this",
+     "key": "change",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 1,
+    "data_annotations": 4,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": false,
+    "panels": 1,
+    "reference_lines": 3,
+    "stacked": false,
+    "trace_types": [
+     "scatter"
+    ],
+    "traces": 1,
+    "values_on_marks": false
+   },
+   "needs": [
+    "number"
+   ],
+   "needs_text": "One row per position \u2014 a position along the range and a number.",
+   "preview": "/preview/CHT-3389CA.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "number",
+     "label": "position",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "position"
+    },
+    {
+     "kind": "number",
+     "label": "ratio",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "ratio"
+    }
+   ],
+   "shape": {
+    "key": "position_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Line Chart"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "1 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.7,
+     "evidence": "the catalog says it calls out a point",
+     "key": "highlight",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Measure against a baseline",
+   "traits": [
+    "Reference lines",
+    "Ordered range",
+    "Endpoint called out"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Compare how far several statements land on one side or the other of neutral.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "diverging_bar",
+    "bar"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "bars with negative values either side of a zero line",
+    "key": "diverging_bar",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "horizontal bars",
+     "key": "horizontal",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "6 labels placed on the data",
+     "key": "labels_on_data",
+     "provenance": "verified"
+    },
+    {
+     "confidence": 1.0,
+     "evidence": "1 reference line(s)",
+     "key": "reference_lines",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Diverging bar chart",
+   "guidance": {
+    "categories": [
+     2,
+     15
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-ABA629",
+   "intents": [
+    {
+     "confidence": 0.85,
+     "evidence": "values either side of a reference",
+     "key": "deviation",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "one mark per group",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": "h",
+    "colours": 2,
+    "data_annotations": 6,
+    "filled": false,
+    "geo": false,
+    "legend": false,
+    "negatives_in_demo": true,
+    "panels": 1,
+    "reference_lines": 1,
+    "stacked": false,
+    "trace_types": [
+     "bar"
+    ],
+    "traces": 1,
+    "values_on_marks": true
+   },
+   "needs": [
+    "category",
+    "number"
+   ],
+   "needs_text": "One row per statement \u2014 the statement and a number that may be negative.",
+   "preview": "/preview/CHT-ABA629.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "statement",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "statement"
+    },
+    {
+     "kind": "number",
+     "label": "net",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "net"
+    }
+   ],
+   "shape": {
+    "key": "category_value",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Diverging Bar Chart"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "2 colour(s), no legend, 1 series",
+     "key": "minimal",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.8,
+     "evidence": "labels on the data",
+     "key": "annotated",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Net agreement",
+   "traits": [
+    "Two directions",
+    "Labelled statements",
+    "Diverges from zero"
+   ]
+  },
+  {
+   "added": "2026-10-05T21:57:40-04:00",
+   "completeness": {
+    "missing": [
+     "designer credit",
+     "human review of tags"
+    ],
+    "score": 0.67
+   },
+   "description": "Show which U.S. states fall into each of a few groups.",
+   "designer": null,
+   "designer_confirmed": false,
+   "families": [
+    "choropleth"
+   ],
+   "family": {
+    "confidence": 1.0,
+    "evidence": "draws a choropleth trace",
+    "key": "choropleth",
+    "provenance": "verified"
+   },
+   "features": [
+    {
+     "confidence": 1.0,
+     "evidence": "U.S. state map",
+     "key": "geographic",
+     "provenance": "verified"
+    }
+   ],
+   "form": "Choropleth map",
+   "guidance": {
+    "groups": [
+     2,
+     2
+    ],
+    "provenance": "authored"
+   },
+   "id": "CHT-2AAEE9",
+   "intents": [
+    {
+     "confidence": 0.95,
+     "evidence": "takes U.S. states",
+     "key": "geographic",
+     "provenance": "inferred"
+    },
+    {
+     "confidence": 0.65,
+     "evidence": "its description says so",
+     "key": "comparison",
+     "provenance": "inferred"
+    }
+   ],
+   "measured": {
+    "bar_orientation": null,
+    "colours": 1,
+    "data_annotations": 0,
+    "filled": false,
+    "geo": true,
+    "legend": false,
+    "negatives_in_demo": true,
+    "panels": 0,
+    "reference_lines": 0,
+    "stacked": false,
+    "trace_types": [
+     "choropleth",
+     "scattergeo"
+    ],
+    "traces": 3,
+    "values_on_marks": false
+   },
+   "needs": [
+    "state",
+    "category"
+   ],
+   "needs_text": "One row per state \u2014 a two-letter state code and the group it belongs to.",
+   "preview": "/preview/CHT-2AAEE9.png",
+   "readiness": {
+    "key": "ready",
+    "reason": null
+   },
+   "roles": [
+    {
+     "kind": "text",
+     "label": "state code",
+     "optional": false,
+     "position": 1,
+     "provenance": "verified",
+     "role": "state_code"
+    },
+    {
+     "kind": "text",
+     "label": "category",
+     "optional": false,
+     "position": 2,
+     "provenance": "verified",
+     "role": "category"
+    },
+    {
+     "kind": "text",
+     "label": "label",
+     "optional": true,
+     "position": 3,
+     "provenance": "verified",
+     "role": "label"
+    },
+    {
+     "kind": "number",
+     "label": "lat",
+     "optional": true,
+     "position": 4,
+     "provenance": "verified",
+     "role": "lat"
+    },
+    {
+     "kind": "number",
+     "label": "lon",
+     "optional": true,
+     "position": 5,
+     "provenance": "verified",
+     "role": "lon"
+    }
+   ],
+   "shape": {
+    "key": "state_category",
+    "provenance": "verified"
+   },
+   "source": {
+    "adapted_from": null,
+    "catalog": true,
+    "notion_status": "3. Needs hydration",
+    "notion_viz_types": [
+     "Choropleth Map"
+    ],
+    "template": null
+   },
+   "story": false,
+   "styles": [
+    {
+     "confidence": 0.7,
+     "evidence": "the catalog says it calls out a point",
+     "key": "highlight",
+     "provenance": "inferred"
+    }
+   ],
+   "title": "Highlight map",
+   "traits": [
+    "U.S. states",
+    "A few groups",
+    "Labelled states"
+   ]
+  }
+ ],
+ "schema": 1,
+ "source_hash": "0e0f865ff3637a62"
+}
