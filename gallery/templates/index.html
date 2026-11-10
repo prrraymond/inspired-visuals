@@ -1,9 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ args.q ~ ' — ' if args.q }}ChartGen{% endblock %}
+{% block title %}{{ args.q ~ ' — ' if args.q }}Plotshifts{% endblock %}
+{# The page's own search is the big one below; no second search in the header. #}
+{% block header_search %}{% endblock %}
 {% block content %}
 
 <section class="discover">
-  <h1>Find the right chart</h1>
+  <h1>Find the right chart.<span class="h1-2">Then make it yours.</span></h1>
   <p class="lede">Describe what you want to show, or what it should look like. You don’t
     need to know what the chart is called.</p>
 

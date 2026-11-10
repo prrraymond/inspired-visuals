@@ -77,8 +77,10 @@ def main() -> int:
         print("\n— keyboard only")
         pg.goto(BASE + "/")
         pg.keyboard.press("Tab")          # brand
-        pg.keyboard.press("Tab")          # developer view
-        pg.keyboard.press("Tab")          # search
+        pg.keyboard.press("Tab")          # Browse
+        pg.keyboard.press("Tab")          # Start with your data
+        pg.keyboard.press("Tab")          # search (the library page has no header search;
+                                          # the developer view moved to the footer)
         check("search is reached by Tab", pg.evaluate("document.activeElement.id") == "q")
         pg.keyboard.type("map")
         pg.wait_for_selector("#suggest:not([hidden]) [role=option]", timeout=5000)

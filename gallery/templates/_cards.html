@@ -25,6 +25,7 @@
       {% endif %}
 
       <div class="card-body">
+        {% if c.spec.theme %}<p class="eyebrow">{{ c.spec.theme }}</p>{% endif %}
         <h2>{{ c.spec.name }}</h2>
         <p class="form">{{ c.spec.form }}</p>
         <p class="job">{{ c.spec.job }}</p>

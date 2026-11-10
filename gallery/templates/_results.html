@@ -127,6 +127,43 @@
       </article>
     {% endfor %}
   </div>
+
+  {# How it works. Every claim here is something the app does today; the numbers
+     are the library's own, counted on this request. #}
+  <section class="how" aria-labelledby="how-h">
+    <div class="how-main">
+      <p class="eyebrow mint">How it works</p>
+      <h2 class="section-h" id="how-h">From a spreadsheet to a finished chart</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3 class="step-h">Pick a chart</h3>
+          <p>Search by what you want to show or how it should look, or open one of the
+            stories above.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3 class="step-h">Add your data</h3>
+          <p>Paste rows or choose a CSV file. Your table is checked against the chart and
+            drawn with it, so you see it work before you keep it.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3 class="step-h">Download</h3>
+          <p>Write your own title, subtitle and source line, then take the chart away as
+            PNG or SVG.</p>
+        </li>
+      </ol>
+    </div>
+    <aside class="how-facts" aria-label="The library today">
+      <p class="fact"><b>{{ res.total }}</b> charts in the library</p>
+      {% if stories %}<p class="fact"><b>{{ stories | length }}</b> drawn from real data</p>{% endif %}
+      <p class="fact"><b>PNG · SVG</b> downloads</p>
+      <a class="btn mint" href="{{ url_for('start', dev=1 if dev else None) }}">Start with your data</a>
+      <p class="how-note">Your data is sent only to draw the charts. Nothing about it is
+        stored or logged.</p>
+    </aside>
+  </section>
 {% elif res.total %}
   {% if complete %}
     <div class="grid" id="results">{% for c in complete %}{{ card(c, dev, loop.index, 'search') }}{% endfor %}</div>

@@ -391,8 +391,30 @@ STORIES: dict[str, dict] = {
     },
 }
 
-for _spec in STORIES.values():
+# What each story's DATA is about, shown as the card's eyebrow so the stories
+# read as stories across themes. Authored, and a draft -- rename freely.
+#
+# A label on the story, not a property of the template: the same shapes work
+# for any subject, so a theme is never search text (see search_index.py on why
+# a subject must not decide what a search returns). It becomes a filter only
+# once enough themes hold enough stories to be worth one.
+STORY_THEMES: dict[str, str] = {
+    "story-stocks-vs-mood": "Markets",
+    "story-sp500-year": "Markets",
+    "story-stock-ownership": "Markets",
+    "story-subway-recovery": "Cities",
+    "story-subway-boroughs": "Cities",
+    "story-311-boroughs": "Cities",
+    "story-311-share": "Cities",
+    "story-311-week": "Cities",
+    "story-education-states": "Education",
+    "story-owner-renter": "Housing",
+    "story-nfl-home-states": "Sports",
+}
+
+for _cid, _spec in STORIES.items():
     _spec["story"] = True
+    _spec["theme"] = STORY_THEMES.get(_cid)
 CATALOG.update(STORIES)
 
 # Designer credit (PRD R16). Every template is adapted from someone's published

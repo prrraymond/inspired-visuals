@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ spec.name }}{% endblock %}
+{% block title %}{{ spec.name }} — Plotshifts{% endblock %}
 {% block head %}<script src="{{ url_for('plotly_js') }}"></script>{% endblock %}
 {% block main_attrs %} class="ws"{% endblock %}
 
@@ -8,6 +8,7 @@
 
 <header class="ws-head">
   <div>
+    {% if spec.theme %}<p class="eyebrow">{{ spec.theme }}</p>{% endif %}
     <h1>{{ spec.name }}</h1>
     <p class="lede">{{ spec.job }}</p>
     {# The library's credit for where this form came from (PRD R16). Not drawn on

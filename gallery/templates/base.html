@@ -3,17 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}ChartGen{% endblock %}</title>
+<title>{% block title %}Plotshifts{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 {% block head %}{% endblock %}
 </head>
 <body>
+{# One header on every page: the way back to browsing, a search that works from
+   anywhere, and the other door in -- starting from data. The search is a plain
+   GET to the library, so it needs no script. The library page has its own large
+   search and drops this one rather than show two. Every link keeps the developer
+   view if it is on. #}
+{% set devq = 1 if dev else None %}
 <header class="topbar">
-  <a class="brand" href="{{ url_for('index') }}">ChartGen<span>charts</span></a>
-  {% block topbar %}{% endblock %}
-  <a class="devtoggle {{ 'on' if dev }}" href="{{ dev_href }}"
-     title="Show the pipeline's own view: ids, status, contracts, provenance">
-     Developer view {{ 'on' if dev else 'off' }}</a>
+  <a class="brand" href="{{ url_for('index', dev=devq) }}">Plotshifts</a>
+  {% block header_search %}
+  <form class="hsearch" role="search" action="{{ url_for('index') }}" method="get" autocomplete="off">
+    <label for="hq" class="sr-only">Search charts</label>
+    <svg class="search-icon" aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
+      <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="hq" name="q" type="search" spellcheck="false" placeholder="Search charts">
+    {% if dev %}<input type="hidden" name="dev" value="1">{% endif %}
+  </form>
+  {% endblock %}
+  <nav class="topnav" aria-label="Main">
+    <a href="{{ url_for('index', dev=devq) }}"{% if request.endpoint == 'index' %} aria-current="page"{% endif %}>Browse</a>
+    <a class="btn" href="{{ url_for('start', dev=devq) }}"{% if request.endpoint == 'start' %} aria-current="page"{% endif %}>Start with <span class="hide-sm">your </span>data</a>
+  </nav>
 </header>
 
 {% if config_problems %}
@@ -24,6 +40,15 @@
 {% endif %}
 
 <main{% block main_attrs %}{% endblock %}>{% block content %}{% endblock %}</main>
+
+<footer class="sitefoot">
+  <a class="sitefoot-brand" href="{{ url_for('index', dev=devq) }}">Plotshifts</a>
+  <a href="{{ url_for('index', dev=devq) }}">Browse charts</a>
+  <a href="{{ url_for('start', dev=devq) }}">Start with your data</a>
+  <a class="devtoggle {{ 'on' if dev }}" href="{{ dev_href }}"
+     title="Show the pipeline's own view: ids, status, contracts, provenance">
+     Developer view {{ 'on' if dev else 'off' }}</a>
+</footer>
 
 {% block foot %}{% endblock %}
 </body>
