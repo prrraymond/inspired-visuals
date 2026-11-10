@@ -768,3 +768,11 @@ html.js .noscript-only{display:none}
   border-color:var(--mint-line);color:var(--mint-ink)}
 .how-facts .btn.mint:hover{background:#dcefe4;border-color:#b6dac6}
 .how-note{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--ink-3)}
+
+/* ---------- card: the story's lead number, and what it needs ---------- */
+.lead-stat{margin:-4px 0 9px;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.lead-stat b{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);
+  margin-right:3px;font-variant-numeric:tabular-nums}
+.needs-line{margin:-2px 0 2px;font-size:12px;color:var(--ink-2)}
+.needs-k{color:var(--ink-3);margin-right:3px}
+.needs-opt{color:var(--ink-3)}

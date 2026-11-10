@@ -46,6 +46,7 @@ search for "covid" must not return a stock-ownership template.
 | `styles` — minimal, colourful, editorial, annotated, highlight | rules over measured colours/legend/labels, attribution, traits | inferred + evidence + confidence |
 | `intents` — 12-intent taxonomy, many per template | data shape (strongest), family purposes **gated on the columns that serve them**, authored text | inferred + evidence + confidence |
 | `roles`, `shape`, `needs` | demo frame | verified |
+| `headline` — stories only: the number the chart leads with (a change printed in the title, or the largest labelled bar), shown on the card | read off the rendered demo figure; absent when the chart prints none that stands alone | verified |
 | `guidance` — designed-for ranges (categories, series, panels, parts) | authored | labelled as guidance, never a hard limit |
 | `readiness` | renders with its own demo? template present? | verified |
 | `completeness` | name, description, needs, preview, credit, review | computed |

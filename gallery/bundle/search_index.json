@@ -54,6 +54,7 @@
      6
     ]
    },
+   "headline": null,
    "id": "story-stocks-vs-mood",
    "intents": [
     {
@@ -207,6 +208,13 @@
      1
     ]
    },
+   "headline": {
+    "direction": "up",
+    "evidence": "the change printed in the chart's headline",
+    "label": "over a year, to Oct. 11, 2026",
+    "provenance": "verified",
+    "value": "+9.6%"
+   },
    "id": "story-subway-recovery",
    "intents": [
     {
@@ -340,6 +348,7 @@
    "guidance": {
     "provenance": "authored"
    },
+   "headline": null,
    "id": "story-nfl-home-states",
    "intents": [
     {
@@ -492,6 +501,7 @@
      8
     ]
    },
+   "headline": null,
    "id": "story-stock-ownership",
    "intents": [
     {
@@ -673,6 +683,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "story-education-states",
    "intents": [
     {
@@ -841,6 +852,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "story-owner-renter",
    "intents": [
     {
@@ -998,6 +1010,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "story-311-boroughs",
    "intents": [
     {
@@ -1150,6 +1163,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "story-subway-boroughs",
    "intents": [
     {
@@ -1315,6 +1329,7 @@
      8
     ]
    },
+   "headline": null,
    "id": "story-311-share",
    "intents": [
     {
@@ -1473,6 +1488,13 @@
      1
     ]
    },
+   "headline": {
+    "direction": "up",
+    "evidence": "the change printed in the chart's headline",
+    "label": "over a year, to Oct. 23, 2026",
+    "provenance": "verified",
+    "value": "+12.3%"
+   },
    "id": "story-sp500-year",
    "intents": [
     {
@@ -1624,6 +1646,13 @@
     ],
     "provenance": "authored"
    },
+   "headline": {
+    "direction": null,
+    "evidence": "the largest value printed on the bars",
+    "label": "Brooklyn, the largest of 5",
+    "provenance": "verified",
+    "value": "14,522"
+   },
    "id": "story-311-week",
    "intents": [
     {
@@ -1769,6 +1798,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-77B304",
    "intents": [
     {
@@ -1920,6 +1950,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-BC77C6",
    "intents": [
     {
@@ -2087,6 +2118,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-26F750",
    "intents": [
     {
@@ -2233,6 +2265,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-3389CA",
    "intents": [
     {
@@ -2389,6 +2422,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-ABA629",
    "intents": [
     {
@@ -2521,6 +2555,7 @@
     ],
     "provenance": "authored"
    },
+   "headline": null,
    "id": "CHT-2AAEE9",
    "intents": [
     {
@@ -2637,5 +2672,5 @@
   }
  ],
  "schema": 1,
- "source_hash": "6ff77c68f622fe95"
+ "source_hash": "281fb8cf4d25617a"
 }

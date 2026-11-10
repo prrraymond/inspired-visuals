@@ -147,6 +147,80 @@ def measure(figure: dict, demo) -> dict:
     }
 
 
+# A headline that prints the last date and the change since a window before it:
+#   ...>Oct. 23, 2026</span>   <span ...>+12.3% ↑</span>
+_HEAD_CHANGE = re.compile(
+    r">\s*([A-Z][a-z]{2,3}\.? \d{1,2}, \d{4})\s*</span>\s*<span[^>]*>\s*"
+    r"([+\-−]\d[\d,]*(?:\.\d+)?%)\s*([↑↓])")
+_SINCE = {"1m": "over a month", "3m": "over three months", "6m": "over six months",
+          "1y": "over a year", "5y": "over five years", "ytd": "this year",
+          None: "since the first date"}
+
+
+def _printed_number(s) -> float | None:
+    t = str(s).strip().replace(",", "").replace("−", "-").rstrip("%")
+    return float(t) if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", t) else None
+
+
+def headline(figure: dict, spec: dict, template_src: str | None = None) -> dict | None:
+    """
+    The number a story's chart leads with, read off its rendered figure.
+
+    A card shows it so the story's hook is legible at thumbnail size; because it
+    is read from the same render as the preview, the two cannot disagree. Only
+    two figures print a number that stands on its own -- a change in the
+    headline, and labelled bars -- so everything else gets none rather than a
+    number out of context (a split axis's end values mean nothing without
+    "indexed to 100"). Sample data has no story to lead with, so only stories.
+    """
+    if not spec.get("story"):
+        return None
+    title = str(((figure.get("layout") or {}).get("title") or {}).get("text") or "")
+    m = _HEAD_CHANGE.search(title)
+    if m:
+        date, value, arrow = m.groups()
+        # The window the change is measured over, as the story runs the template.
+        consts = spec.get("constants") or {}
+        if "CHANGE_SINCE" in consts:
+            since = consts["CHANGE_SINCE"]
+        else:
+            from template_iface import read_interface
+            since = read_interface(template_src or "")["constants"].get("CHANGE_SINCE", "?")
+        period = _SINCE.get(since)
+        # The template measures from the first point when the data starts after
+        # the window does. A few days late is a non-trading anniversary; any later
+        # and "over a year" would be false, so say where it really starts.
+        window = {"1m": {"months": 1}, "3m": {"months": 3}, "6m": {"months": 6},
+                  "1y": {"years": 1}, "5y": {"years": 5}}
+        xs = [x for t in figure.get("data") or [] for x in (t.get("x") or [])]
+        if xs and (since in window or since == "ytd"):
+            import pandas as pd
+            try:
+                first, last = pd.to_datetime(min(xs)), pd.to_datetime(max(xs))
+            except (TypeError, ValueError):
+                first = last = None
+            if first is not None:
+                start = (pd.Timestamp(last.year, 1, 1) if since == "ytd"
+                         else last - pd.DateOffset(**window[since]))
+                if first > start + pd.Timedelta(days=7):
+                    period = f"since {first:%b. %-d, %Y}"
+        return {"value": value.replace("−", "-"),
+                "label": f"{period}, to {date}" if period else f"to {date}",
+                "direction": "up" if arrow == "↑" else "down",
+                "provenance": VERIFIED, "evidence": "the change printed in the chart's headline"}
+    bars = [t for t in figure.get("data") or [] if t.get("type") == "bar"]
+    if len(bars) == 1 and bars[0].get("orientation") != "h":
+        text, x = bars[0].get("text"), bars[0].get("x")
+        if isinstance(text, list) and isinstance(x, list) and len(text) == len(x) > 1:
+            nums = [_printed_number(s) for s in text]
+            if all(n is not None for n in nums):
+                i = max(range(len(nums)), key=nums.__getitem__)
+                return {"value": str(text[i]), "label": f"{x[i]}, the largest of {len(x)}",
+                        "direction": None, "provenance": VERIFIED,
+                        "evidence": "the largest value printed on the bars"}
+    return None
+
+
 # --------------------------------------------------------------------------- #
 # deriving tags
 # --------------------------------------------------------------------------- #
@@ -413,7 +487,7 @@ def build_doc(chartid: str, template_src: str | None, *, preview_ok: bool,
     credit = catalog.attribution(chartid)
     demo = demo_frame(chartid)
     readiness = {"key": "ready", "reason": None}
-    measured, roles = None, []
+    measured, roles, head = None, [], None
     if template_src is None or demo is None:
         readiness = {"key": "unavailable",
                      "reason": "No template code is available." if template_src is None
@@ -423,6 +497,7 @@ def build_doc(chartid: str, template_src: str | None, *, preview_ok: bool,
         st = chartgen.state(chartid, template_src, demo)
         if st["ok"]:
             measured = measure(st["figure"], demo)
+            head = headline(st["figure"], spec, template_src)
         else:
             readiness = {"key": "unavailable",
                          "reason": "It does not draw with its own sample data: " +
@@ -459,6 +534,7 @@ def build_doc(chartid: str, template_src: str | None, *, preview_ok: bool,
         "needs": needs,
         "guidance": {**GUIDANCE.get(guidance_key(chartid), {}), "provenance": AUTHORED},
         "measured": measured,
+        "headline": head,
         "designer": credit.get("designer"),
         "designer_confirmed": bool((spec.get("attribution") or {}).get("confirmed")),
         "added": added,

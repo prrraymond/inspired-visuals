@@ -603,3 +603,75 @@ def test_developer_view_survives_search_links(client):
     html = client.get("/?q=map&family=choropleth&dev=1").get_data(as_text=True)
     chip = html[html.find('class="chip"'):][:300]
     assert "dev=1" in chip
+
+
+# --------------------------------------------------------------------------- #
+# the card: a story's lead number, and what a chart needs
+# --------------------------------------------------------------------------- #
+def _demo(chartid):
+    from demo_data import demo_frame
+    return demo_frame(chartid)
+
+
+@pytest.mark.parametrize("chartid", ["story-sp500-year", "story-subway-recovery"])
+def test_headline_change_is_the_datas_own(chartid):
+    """Recomputed from the story data, not from the template: the card can't drift."""
+    h = search._ix().by_id[chartid]["headline"]
+    d = _demo(chartid)
+    t, v = pd.to_datetime(d.iloc[:, 0]), pd.to_numeric(d.iloc[:, 1])
+    order = t.sort_values().index
+    t, v = t[order], v[order]
+    cutoff = t.iloc[-1] - pd.DateOffset(years=1)
+    before = v[t <= cutoff]
+    # Measured from the last point a year back -- or, when the data starts just
+    # after that (a non-trading anniversary), from its first point.
+    ref = before.iloc[-1] if len(before) else v.iloc[0]
+    assert h["value"] == f"{(v.iloc[-1] / ref - 1) * 100:+.1f}%"
+    assert t.iloc[0] <= cutoff + pd.Timedelta(days=7), "the data reaches back a year"
+    assert h["label"] == f"over a year, to {t.iloc[-1]:%b. %-d, %Y}"
+    assert h["provenance"] == "verified"
+
+
+def test_headline_bar_is_the_largest_printed_value():
+    h = search._ix().by_id["story-311-week"]["headline"]
+    d = _demo("story-311-week")
+    top = d.loc[pd.to_numeric(d.iloc[:, 1]).idxmax()]
+    assert h["value"] == f"{float(top.iloc[1]):,.0f}"
+    assert h["label"] == f"{top.iloc[0]}, the largest of {len(d)}"
+
+
+@pytest.mark.parametrize("chartid", [
+    "story-stocks-vs-mood",    # prints end values, but they mean nothing without "= 100"
+    "story-nfl-home-states",   # prints no number at all
+    "CHT-77B304",              # labelled bars, but sample data has no story to lead with
+])
+def test_no_headline_unless_the_chart_prints_one_that_stands_alone(chartid):
+    assert search._ix().by_id[chartid]["headline"] is None
+
+
+def test_headline_reads_the_figure_not_the_template():
+    fig = {"layout": {"title": {"text": "<b>T</b> <span>Jan. 5, 2026</span> "
+                                         "<span style='x'>−4.0% ↓</span>"}}, "data": []}
+    h = search_index.headline(fig, {"story": True, "constants": {"CHANGE_SINCE": "ytd"}})
+    assert (h["value"], h["label"], h["direction"]) == ("-4.0%", "this year, to Jan. 5, 2026", "down")
+    assert search_index.headline(fig, {"story": False}) is None
+    # Data that starts well inside the window is not "over a year".
+    short = {**fig, "data": [{"type": "scatter", "x": ["2025-10-01", "2026-01-05"]}]}
+    h = search_index.headline(short, {"story": True, "constants": {"CHANGE_SINCE": "1y"}})
+    assert h["label"] == "since Oct. 1, 2025, to Jan. 5, 2026"
+    unlabelled = {"layout": {}, "data": [{"type": "bar", "x": ["a", "b"], "y": [1, 2]}]}
+    assert search_index.headline(unlabelled, {"story": True}) is None
+
+
+def test_cards_show_the_lead_number_and_what_they_need(client):
+    html = client.get("/").get_data(as_text=True)
+    by = search._ix().by_id
+    assert f"<b>{by['story-sp500-year']['headline']['value']}</b>" in html
+    assert f"<b>{by['story-311-week']['headline']['value']}</b>" in html
+    assert html.count('class="lead-stat"') == sum(1 for d in by.values() if d.get("headline"))
+    # Every ready card says which columns it reads, in the workspace's own words.
+    assert html.count('class="needs-line"') == len(by)
+    card = html[html.find('data-id="story-311-week"'):]
+    assert "Needs</span> text · number</p>" in card[:card.find("</article>")]
+    card = html[html.find('data-id="CHT-2AAEE9"'):]
+    assert "+ 3 optional" in card[:card.find("</article>")]
