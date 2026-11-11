@@ -52,6 +52,11 @@
   let ctrl = null;
 
   function load(params, how, why) {
+    // Any load supersedes a reload still pending from typing. Picking a
+    // suggestion with the keyboard used to leave one queued; it fired after the
+    // person had moved on, re-rendered the results under them and took their
+    // focus with it.
+    clearTimeout(typingTimer);
     const qs = params.toString();
     const url = "/" + (qs ? "?" + qs : "");
     if (how === "push" && url !== location.pathname + location.search) history.pushState(null, "", url);

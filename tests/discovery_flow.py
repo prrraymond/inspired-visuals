@@ -90,9 +90,14 @@ def main() -> int:
         pg.keyboard.press("Enter")
         settled(pg)
         check("Enter picks the suggestion", "2 charts" in count_text(pg), count_text(pg))
-        pg.focus("details.fpop[data-group=style] > summary")
+        # Every facet but purpose (the pill row) is in one Filters panel: open it
+        # from the keyboard, Tab to the first visual style, and tick it.
+        pg.focus("details.fmore > summary")
         pg.keyboard.press("Space")
-        pg.keyboard.press("Tab")
+        for _ in range(40):
+            pg.keyboard.press("Tab")
+            if pg.evaluate("document.activeElement.name") == "style":
+                break
         pg.keyboard.press("Space")
         settled(pg)
         check("a filter toggles from the keyboard", pg.locator(".chips .chip").count() == 1)

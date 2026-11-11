@@ -7,13 +7,16 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 {% block head %}{% endblock %}
 </head>
-<body>
-{# One header on every page: the way back to browsing, a search that works from
-   anywhere, and the other door in -- starting from data. The search is a plain
-   GET to the library, so it needs no script. The library page has its own large
-   search and drops this one rather than show two. Every link keeps the developer
-   view if it is on. #}
-{% set devq = 1 if dev else None %}
+{# Two modes. Finding (the library, start with data) is editorial: the site's
+   header and footer, warm paper, serif display. Building (the workspace) swaps
+   in a toolbar and a cool work surface -- see workspace.html. #}
+<body class="{% block body_class %}mode-find{% endblock %}">
+{% block header %}
+{# One header on every finding page: the way back to browsing, a search that
+   works from anywhere (a plain GET to the library, so it needs no script), and
+   the other door in -- starting from data. The library page has its own large
+   search and drops this one rather than show two. Every link keeps the
+   developer view if it is on. #}
 <header class="topbar">
   <a class="brand" href="{{ url_for('index', dev=devq) }}">Plotshifts</a>
   {% block header_search %}
@@ -31,6 +34,7 @@
     <a class="btn" href="{{ url_for('start', dev=devq) }}"{% if request.endpoint == 'start' %} aria-current="page"{% endif %}>Start with <span class="hide-sm">your </span>data</a>
   </nav>
 </header>
+{% endblock %}
 
 {% if config_problems %}
 <div class="banner bad">
@@ -41,6 +45,7 @@
 
 <main{% block main_attrs %}{% endblock %}>{% block content %}{% endblock %}</main>
 
+{% block footer %}
 <footer class="sitefoot">
   <a class="sitefoot-brand" href="{{ url_for('index', dev=devq) }}">Plotshifts</a>
   <a href="{{ url_for('index', dev=devq) }}">Browse charts</a>
@@ -49,6 +54,7 @@
      title="Show the pipeline's own view: ids, status, contracts, provenance">
      Developer view {{ 'on' if dev else 'off' }}</a>
 </footer>
+{% endblock %}
 
 {% block foot %}{% endblock %}
 </body>

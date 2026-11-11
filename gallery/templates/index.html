@@ -4,9 +4,14 @@
 {% block header_search %}{% endblock %}
 {% block content %}
 
+{# Finding is editorial: a headline, a paragraph in the voice of a publication,
+   and one calm search field. Browsing by purpose is the row of pills that opens
+   the results below; every other filter is one quiet panel there. #}
 <section class="discover">
+  <p class="eyebrow">The chart library</p>
   <h1>Find the right chart.<span class="h1-2">Then make it yours.</span></h1>
-  <p class="lede">Describe what you want to show, or what it should look like. You don’t
+  <p class="lede">{{ library_total }} charts, {{ library_stories }} of them already telling a
+    story with real data. Say what you want to show, or how it should look — you don’t
     need to know what the chart is called.</p>
 
   <form class="search" id="search-form" role="search" action="{{ url_for('index') }}" method="get"
@@ -20,7 +25,9 @@
              placeholder="Try “compare spending against budget” or “minimal line chart”"
              role="combobox" aria-autocomplete="list" aria-expanded="false"
              aria-controls="suggest" aria-describedby="search-help">
-      <button type="submit" class="btn">Search</button>
+      <button type="submit" class="go" aria-label="Search">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5"
+          fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="suggest" id="suggest" role="listbox" aria-label="Suggestions" hidden></div>
     </div>
     <p id="search-help" class="sr-only">Suggestions appear as you type. Use the up and down
@@ -28,19 +35,9 @@
     {% if args.mode %}<input type="hidden" name="mode" value="{{ args.mode }}">{% endif %}
   </form>
 
-  <div class="entry-row">
-    {% if starters %}
-    <ul class="starters" aria-label="Examples">
-      {% for s in starters %}
-        <li><a class="chip starter" href="{{ search_url({}, q=s.q) }}" data-starter="{{ s.q }}">{{ s.label }}</a></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    <a class="start-data" href="{{ url_for('start') }}">
-      <span class="start-data-h">Start with data</span>
-      <span class="start-data-d">Paste a table and see which charts fit it</span>
-      <span aria-hidden="true">&rarr;</span></a>
-  </div>
+  <p class="hero-alt">Have a table already?
+    <a href="{{ url_for('start', dev=devq) }}">Start with your data</a> and see which charts it
+    can draw.</p>
 </section>
 
 <div id="results-region" aria-busy="false">

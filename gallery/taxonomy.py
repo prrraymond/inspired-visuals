@@ -425,6 +425,21 @@ def label(group: str, key: str) -> str:
     return (table.get(key) or {}).get("label", key)
 
 
+# The purposes as a row of pills on the library page: a word or two each, where
+# the full label ("Rank from top to bottom") would wrap the row. Names only --
+# the full label is still what filters, chips and suggestions say.
+SHORT = {"intent": {
+    "change": "Trends", "comparison": "Comparisons", "ranking": "Rankings",
+    "distribution": "Spreads", "relationship": "Relationships", "part_to_whole": "Parts of a whole",
+    "geographic": "Maps", "flow": "Flows", "target": "Targets", "deviation": "Above or below",
+    "before_after": "Before and after", "uncertainty": "Ranges",
+}}
+
+
+def short_label(group: str, key: str) -> str:
+    return SHORT.get(group, {}).get(key) or label(group, key)
+
+
 def family_ancestors(key: str) -> list[str]:
     """A family and every family it belongs to: diverging_bar -> [diverging_bar, bar]."""
     out = []

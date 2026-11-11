@@ -15,7 +15,7 @@
         <figure class="shot">
           <img src="{{ url_for('preview_image', chartid=c.chartid) }}"
                alt="{{ c.spec.name }}{{ '' if c.spec.story else ' drawn with sample data' }}"
-               loading="lazy" decoding="async" width="640" height="380">
+               loading="{{ 'eager' if position <= 3 else 'lazy' }}" decoding="async" width="640" height="380">
         </figure>
       {% else %}
         <div class="shot empty">

@@ -3,24 +3,40 @@
 {% block head %}<script src="{{ url_for('plotly_js') }}"></script>{% endblock %}
 {% block main_attrs %} class="ws"{% endblock %}
 
-{% block content %}
-<a class="back" href="{{ url_for('index') }}">&larr; All charts</a>
-
-<header class="ws-head">
-  <div>
-    {% if spec.theme %}<p class="eyebrow">{{ spec.theme }}</p>{% endif %}
+{# Building is a tool, not a page: a toolbar in place of the site's header, a
+   cool work surface, dense panels. Finding was editorial; this is where the
+   person makes something, and it should feel like it. #}
+{% block body_class %}mode-build{% endblock %}
+{% block header %}
+<header class="wsbar">
+  <a class="brand" href="{{ url_for('index', dev=devq) }}">Plotshifts</a>
+  <a class="back" href="{{ url_for('index', dev=devq) }}">&larr; All charts</a>
+  <div class="wsbar-title">
     <h1>{{ spec.name }}</h1>
-    <p class="lede">{{ spec.job }}</p>
     {# The library's credit for where this form came from (PRD R16). Not drawn on
        the chart: the chart's source line is the user's. #}
-    <p class="credit" id="credit">{% if credit.original %}Original design{% else %}Design adapted from:
+    <p class="wsbar-sub">{% if spec.theme %}{{ spec.theme }} · {% endif %}{{ spec.form }} ·
+      <span class="credit" id="credit">{% if credit.original %}Original design{% else %}Design adapted from:
       {% if credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>
       {% elif credit.url %}<a href="{{ credit.url }}" target="_blank" rel="noopener">{{ credit.designer }}</a>
-      {% else %}{{ credit.designer }}{% endif %}{% endif %}
-    </p>
+      {% else %}{{ credit.designer }}{% endif %}{% endif %}</span></p>
+  </div>
+  <div class="wsbar-actions">
+    <span class="hint">Download</span>
+    <button type="button" class="btn quiet" id="download-png">PNG</button>
+    <button type="button" class="btn" id="download-svg">SVG</button>
   </div>
 </header>
+{% endblock %}
+{% block footer %}
+<footer class="sitefoot buildfoot">
+  <a class="devtoggle {{ 'on' if dev }}" href="{{ dev_href }}"
+     title="Show the pipeline's own view: ids, status, contracts, provenance">
+     Developer view {{ 'on' if dev else 'off' }}</a>
+</footer>
+{% endblock %}
 
+{% block content %}
 <div class="ws-grid">
   <div class="ws-main">
 
@@ -28,11 +44,6 @@
       <div class="panel-head">
         <h3>Chart</h3>
         <span class="hint" id="chart-state"></span>
-        <div class="panel-actions">
-          <span class="hint">Download</span>
-          <button type="button" class="btn quiet" id="download-png">PNG</button>
-          <button type="button" class="btn quiet" id="download-svg">SVG</button>
-        </div>
       </div>
       <div class="chart-wrap">
         <div id="chart"></div>
@@ -96,6 +107,7 @@
     <details class="panel details">
       <summary>Template details</summary>
       <div class="details-body">
+        <p class="panel-note">{{ spec.job }}</p>
         {% if entry %}
           <ul class="facts">
             <li><span>Chart id</span><span>{{ chartid }}</span></li>

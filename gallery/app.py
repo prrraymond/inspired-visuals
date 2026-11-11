@@ -115,6 +115,8 @@ def _globals():
     # complain about. Checking would report their absence as a fault.
     return {"config_problems": [] if BUNDLED else library.check_credentials(),
             "dev": _dev(),
+            # For url_for(..., dev=devq): None drops the parameter.
+            "devq": 1 if _dev() else None,
             "dev_href": url_for(request.endpoint, **{**(request.view_args or {}), **args})
                         if request.endpoint else "?dev=1"}
 
@@ -158,17 +160,28 @@ def _card(chartid, entry=None, result=None):
 
 
 app.jinja_env.globals["taxonomy_label"] = taxonomy.label
+app.jinja_env.globals["taxonomy_short"] = taxonomy.short_label
 
 
 @app.template_global()
-def search_url(args: dict, drop=None, clear_filters=False, **over) -> str:
-    """The library URL for `args`, minus one filter or with values replaced."""
+def search_url(args: dict, drop=None, clear_filters=False, only=None, clear_group=None,
+               **over) -> str:
+    """
+    The library URL for `args`, minus one filter or with values replaced.
+
+    `only=(group, key)` makes that key the group's one value -- a row of pills,
+    where picking one replaces the last. `clear_group` drops a whole group.
+    """
     from urllib.parse import urlencode
     q = over.get("q", args.get("q"))
     params = [("q", q)] if q else []
     if not clear_filters:
         for g, vals in (args.get("filters") or {}).items():
+            if only and g == only[0] or g == clear_group:
+                continue
             params += [(g, v) for v in vals if (g, v) != drop]
+        if only:
+            params.append(only)
     for key in ("sort", "mode"):
         v = over.get(key, args.get(key))
         if v and not (key == "sort" and v == "relevance"):
@@ -195,7 +208,9 @@ def index():
     res = search.search(args["q"], filters=args["filters"], sort=args["sort"],
                         mode=args["mode"], limit=limit)
     cards = [_card(r["id"], result=r) for r in res["results"]]
+    docs = search._ix().docs
     ctx = dict(args=args, res=res, browsing=browsing, error=error, undescribed=undescribed,
+               library_total=len(docs), library_stories=sum(1 for d in docs if d.get("story")),
                placeholder_credit=catalog.ATTRIBUTION_PLACEHOLDER,
                starters=search.starters()[0]["items"] if browsing or not res["total"] else [],
                more=res["total"] > limit)
