@@ -23,6 +23,7 @@
 
   <div class="quick-info">
     <p class="job">{{ c.spec.job }}</p>
+    <p class="credit">{% if c.credit.original %}Original design{% else %}Design adapted from: {% if c.credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>{% else %}{{ c.credit.designer }}{% endif %}{% endif %}</p>
 
     {% set good = doc.intents | selectattr('confidence', 'ge', 0.8) | list %}
     {% if good %}

@@ -24,6 +24,11 @@
         </div>
       {% endif %}
 
+      {# A card invites and identifies: the chart, its theme, name and form, a
+         story's lead number, and the credit R16 owes. What it is for, what it needs
+         and how it looks are one click away in Quick look -- finding is the job of
+         search and filters, not of the card. In a search, the card also says why it
+         matched and what it lacks. #}
       <div class="card-body">
         {% if c.spec.theme %}<p class="eyebrow">{{ c.spec.theme }}</p>{% endif %}
         <h2>{{ c.spec.name }}</h2>
@@ -32,7 +37,6 @@
            as the preview (search_index.headline). Absent when the chart prints none. #}
         {% set head = c.doc.headline if c.doc else None %}
         {% if head %}<p class="lead-stat"><b>{{ head.value }}</b> {{ head.label }}</p>{% endif %}
-        <p class="job">{{ c.spec.job }}</p>
         {% if r and r.why %}
           <p class="why"><span class="sr-only">Matches </span>{{ r.why | join(' · ') }}</p>
         {% endif %}
@@ -40,19 +44,7 @@
           <p class="missing">Doesn’t have: {{ r.missing | join(', ') | lower }}</p>
         {% endif %}
         {% for n in (r.notes if r else []) %}<p class="missing">{{ n }}</p>{% endfor %}
-        <div class="tags">
-          {% for t in c.spec.traits %}<span class="tag">{{ t }}</span>{% endfor %}
-        </div>
-        {# The columns it reads, in order -- the workspace's "What this chart needs",
-           in brief. Verified: the roles are the demo frame's own columns. #}
-        {% if c.doc and c.doc.roles %}
-          {% set req = c.doc.roles | rejectattr('optional') | map(attribute='kind') | list %}
-          {% set opt = c.doc.roles | selectattr('optional') | list | length %}
-          <p class="needs-line"><span class="needs-k">Needs</span> {{ req | join(' · ') }}{% if opt %}<span class="needs-opt"> + {{ opt }} optional</span>{% endif %}</p>
-        {% endif %}
-        {% if ready %}
-          <p class="card-cta">{{ 'Make it yours' if c.spec.story else 'Use this template' }} <span aria-hidden="true">&rarr;</span></p>
-        {% else %}
+        {% if not ready %}
           <p class="card-cta not-ready"><span class="pill warn">Not ready yet</span> {{ c.doc.readiness.reason }}</p>
         {% endif %}
         <p class="credit">{% if c.credit.original %}Original design{% else %}Design adapted from: {% if c.credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>{% else %}{{ c.credit.designer }}{% endif %}{% endif %}</p>

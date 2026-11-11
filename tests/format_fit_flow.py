@@ -8,7 +8,7 @@ Fit: every template, at two widths, with each caption three times its sample
 length -- no text outside the figure, none overlapping other text, the title
 clear of the plot, and the PNG download the size of the fitted figure. Then
 columns bound by position, header detection and its override, the format panel,
-the designer-credit placeholder, and the library card's call to action.
+the designer-credit placeholder, and the library card being one link.
 """
 import sys
 import tempfile
@@ -163,8 +163,13 @@ def main():
         check("no JS errors (flows)", not errs, "; ".join(errs[:2]))
 
         pg.goto(BASE + "/")
-        h = pg.locator(".card-cta").first.evaluate("e => [getComputedStyle(e).backgroundColor, e.offsetHeight]")
-        check("card CTA is a small link, not a dark button", h[0] in ("rgba(0, 0, 0, 0)", "transparent") and h[1] < 40, str(h))
+        # The whole card is the link; a ready card carries no call-to-action
+        # button (once, a shared class drew every card's prompt as a dark one).
+        n_cards, n_links, n_cta = pg.evaluate("""() => [document.querySelectorAll('.card').length,
+            document.querySelectorAll('.card > a.card-link h2').length,
+            document.querySelectorAll('.card .card-cta:not(.not-ready), .card .cta').length]""")
+        check("each card is one link, with no call-to-action button",
+              n_cards > 0 and n_links == n_cards and n_cta == 0, f"{n_cards}/{n_links}/{n_cta}")
         pg.screenshot(path=f"{OUT}/index.png", full_page=False)
         b.close()
     print(f"\n{len(ok)} passed, {len(fail)} failed")

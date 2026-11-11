@@ -663,15 +663,28 @@ def test_headline_reads_the_figure_not_the_template():
     assert search_index.headline(unlabelled, {"story": True}) is None
 
 
-def test_cards_show_the_lead_number_and_what_they_need(client):
+def _card_html(html, chartid):
+    card = html[html.find(f'data-id="{chartid}"'):]
+    return card[:card.find("</article>")]
+
+
+def test_cards_show_the_lead_number(client):
     html = client.get("/").get_data(as_text=True)
     by = search._ix().by_id
     assert f"<b>{by['story-sp500-year']['headline']['value']}</b>" in html
     assert f"<b>{by['story-311-week']['headline']['value']}</b>" in html
     assert html.count('class="lead-stat"') == sum(1 for d in by.values() if d.get("headline"))
-    # Every ready card says which columns it reads, in the workspace's own words.
-    assert html.count('class="needs-line"') == len(by)
-    card = html[html.find('data-id="story-311-week"'):]
-    assert "Needs</span> text · number</p>" in card[:card.find("</article>")]
-    card = html[html.find('data-id="CHT-2AAEE9"'):]
-    assert "+ 3 optional" in card[:card.find("</article>")]
+
+
+def test_cards_are_short_and_quick_look_holds_the_rest(client):
+    """A card invites and identifies; choosing happens in Quick look."""
+    html = client.get("/").get_data(as_text=True)
+    for cid in ("story-311-week", "CHT-77B304"):
+        card = _card_html(html, cid)
+        assert catalog.entry(cid)["name"] in card and catalog.entry(cid)["form"] in card
+        assert "Design adapted from" in card                         # PRD R16
+        for gone in ('class="job"', 'class="tag"', 'class="card-cta"', "needs"):
+            assert gone not in card, gone
+    q = client.get("/quick/story-311-week").get_data(as_text=True)
+    assert catalog.entry("story-311-week")["job"] in q
+    assert "What it needs" in q and "Design adapted from" in q

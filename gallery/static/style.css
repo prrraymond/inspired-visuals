@@ -469,7 +469,8 @@ main.ws{max-width:1500px}
 .credit{margin:6px 0 0;font-size:12px;color:var(--ink-3)}
 .credit a{color:var(--ink-2)}
 .credit .placeholder{font-style:italic}
-.card .credit{margin-top:6px;font-size:11.5px}
+/* Last line of a card, held to the bottom so a row of cards ends level. */
+.card .credit{margin-top:auto;padding-top:8px;font-size:11.5px}
 
 /* --- chart format (PRD R13) --- */
 .ws .format{padding:4px 0 14px}
@@ -599,7 +600,7 @@ html.js .noscript-only{display:none}
 .why{margin:-4px 0 10px;font-size:12px;color:var(--ok)}
 .why::before{content:"✓ ";}
 .missing{margin:-4px 0 10px;font-size:12px;color:var(--warn)}
-.card-cta.not-ready{color:var(--ink-3);font-weight:400;font-size:12px}
+.card-cta.not-ready{margin-top:2px;padding-top:4px;color:var(--ink-3);font-weight:400;font-size:12px}
 .quick-btn{position:absolute;top:10px;right:10px;font:inherit;font-size:12px;padding:4px 10px;
   border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink-2);
   cursor:pointer;opacity:0;transition:opacity .12s}
@@ -769,10 +770,9 @@ html.js .noscript-only{display:none}
 .how-facts .btn.mint:hover{background:#dcefe4;border-color:#b6dac6}
 .how-note{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--ink-3)}
 
-/* ---------- card: the story's lead number, and what it needs ---------- */
-.lead-stat{margin:-4px 0 9px;font-size:13px;line-height:1.4;color:var(--ink-2)}
+/* ---------- card: the story's lead number ---------- */
+.lead-stat{margin:-4px 0 4px;font-size:13px;line-height:1.4;color:var(--ink-2)}
 .lead-stat b{font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);
   margin-right:3px;font-variant-numeric:tabular-nums}
-.needs-line{margin:-2px 0 2px;font-size:12px;color:var(--ink-2)}
-.needs-k{color:var(--ink-3);margin-right:3px}
-.needs-opt{color:var(--ink-3)}
+.card .form{margin-bottom:6px}
+.quick-info .credit{margin:-4px 0 12px}
