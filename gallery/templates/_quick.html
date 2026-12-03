@@ -1,0 +1,94 @@
+{# Quick look: everything needed to choose this template, one click from using it.
+   How each tag is known is available -- solid tags were measured on the chart,
+   dashed ones inferred -- but behind a disclosure, not in the way. #}
+{% from "_cards.html" import card with context %}
+{% set ready = doc.readiness.key == 'ready' %}
+<div class="quick-head">
+  <div>
+    <p class="form">{{ c.spec.form }}</p>
+    <h2 id="quick-title">{{ c.spec.name }}</h2>
+  </div>
+  <button type="button" class="btn quiet close" data-close aria-label="Close quick look">&times;</button>
+</div>
+
+<div class="quick-grid">
+  <figure class="quick-shot">
+    {% if c.preview.ok %}
+      <img src="{{ url_for('preview_image', chartid=c.chartid) }}" alt="{{ c.spec.name }}, preview"
+           decoding="async">
+    {% else %}
+      <div class="shot empty"><p class="empty-h">Preview unavailable</p></div>
+    {% endif %}
+  </figure>
+
+  <div class="quick-info">
+    <p class="job">{{ c.spec.job }}</p>
+    <p class="credit">{% if c.credit.original %}Original design{% else %}Design adapted from: {% if c.credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>{% else %}{{ c.credit.designer }}{% endif %}{% endif %}</p>
+
+    {% set good = doc.intents | selectattr('confidence', 'ge', 0.8) | list %}
+    {% if good %}
+    <h3>Good for</h3>
+    <p class="tags">{% for t in good %}<span class="tag {{ t.provenance }}">{{ taxonomy.label('intent', t.key) }}</span>{% endfor %}</p>
+    {% endif %}
+
+    <h3>What it needs</h3>
+    <ol class="needs compact">
+      {% for r in doc.roles %}
+        <li><span class="pos">{{ r.position }}</span><b>{{ r.label }}</b>
+          <span>{{ {'number': 'number', 'date': 'date', 'text': 'text', 'boolean': 'yes / no'}[r.kind] or r.kind }}{{ ' · optional' if r.optional }}</span></li>
+      {% endfor %}
+    </ol>
+    <p class="panel-note">{{ c.spec.needs }}</p>
+
+    {% if doc.styles or doc.features %}
+    <h3>Look and layout</h3>
+    <p class="tags">
+      {% for t in doc.features %}<span class="tag {{ t.provenance }}">{{ taxonomy.label('feature', t.key) }}</span>{% endfor %}
+      {% for t in doc.styles %}<span class="tag {{ t.provenance }}" title="Likely: {{ t.evidence }}">{{ taxonomy.label('style', t.key) }}</span>{% endfor %}
+    </p>
+    <details class="howknow">
+      <summary>How these tags were set</summary>
+      <p class="panel-note">Solid tags were measured on the chart this template draws. Dashed
+        ones are inferred and not yet reviewed by a person.</p>
+      <ul class="facts">
+        {% for group, items in [('feature', doc.features), ('intent', doc.intents), ('style', doc.styles)] %}
+          {% for t in items %}
+            <li><span>{{ taxonomy.label(group, t.key) }}</span>
+                <span>{{ 'measured' if t.provenance == 'verified' else t.provenance }} — {{ t.evidence }}</span></li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    <div class="quick-actions">
+      {% if ready %}
+        <a class="btn" href="{{ url_for('workspace', chartid=c.chartid) }}" data-select="{{ c.chartid }}"
+           data-from="quick">{{ 'Make it yours' if c.spec.story else 'Use this template' }}</a>
+        <a class="btn quiet with-data" href="{{ url_for('workspace', chartid=c.chartid) }}?data=session"
+           data-select="{{ c.chartid }}" data-from="quick" hidden>Use it with my data</a>
+      {% else %}
+        <p><span class="pill warn">Not ready yet</span> {{ doc.readiness.reason }}</p>
+      {% endif %}
+    </div>
+    <p class="credit">{% if c.credit.original %}Original design{% else %}Design adapted from: {% if c.credit.placeholder %}<span class="placeholder">{{ placeholder_credit }}</span>{% else %}{{ c.credit.designer }}{% endif %}{% endif %}</p>
+  </div>
+</div>
+
+{% if similar %}
+<section class="similar" aria-labelledby="similar-h">
+  <h3 id="similar-h">Similar charts</h3>
+  <ul class="similar-list">
+    {% for s in similar %}
+      <li>
+        <button type="button" class="sim" data-quick="{{ s.chartid }}" data-similar-from="{{ c.chartid }}" data-pos="{{ loop.index }}">
+          {% if s.preview.ok %}<img src="{{ url_for('preview_image', chartid=s.chartid) }}" alt="" loading="lazy" width="200" height="120">{% endif %}
+          <span class="sim-name">{{ s.spec.name }}</span>
+          <span class="sim-why">{{ s.result.reasons | join(' · ') }}</span>
+        </button>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="panel-note">Similar in shape and purpose. Your data is checked again when you open one.</p>
+</section>
+{% endif %}

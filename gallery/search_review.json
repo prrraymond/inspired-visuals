@@ -1,0 +1,3 @@
+{
+    "_about": "Human review of search tags. Per chartid: {\"intents\"|\"styles\"|\"features\": {\"add\": [...], \"remove\": [...]}}. A reviewed tag becomes verified; a verified (measured) tag cannot be removed. Nothing here makes a template compatible with anyone's data -- only a render does that."
+}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ args.q ~ ' — ' if args.q }}Plotshifts{% endblock %}
+{# The page's own search is the big one below; no second search in the header. #}
+{% block header_search %}{% endblock %}
+{% block content %}
+
+{# Finding is editorial: a headline, a paragraph in the voice of a publication,
+   and one calm search field. Browsing by purpose is the row of pills that opens
+   the results below; every other filter is one quiet panel there. #}
+<section class="discover">
+  <p class="eyebrow">The chart library</p>
+  <h1>Find the right chart.<span class="h1-2">Then make it yours.</span></h1>
+  <p class="lede">{{ library_total }} charts, {{ library_stories }} of them already telling a
+    story with real data. Say what you want to show, or how it should look — you don’t
+    need to know what the chart is called.</p>
+
+  <form class="search" id="search-form" role="search" action="{{ url_for('index') }}" method="get"
+        autocomplete="off">
+    <div class="combo">
+      <label for="q" class="sr-only">Search charts</label>
+      <svg class="search-icon" aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+        <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" name="q" type="search" value="{{ args.q }}" spellcheck="false"
+             placeholder="Try “compare spending against budget” or “minimal line chart”"
+             role="combobox" aria-autocomplete="list" aria-expanded="false"
+             aria-controls="suggest" aria-describedby="search-help">
+      <button type="submit" class="go" aria-label="Search">
+        <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5"
+          fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="suggest" id="suggest" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+    <p id="search-help" class="sr-only">Suggestions appear as you type. Use the up and down
+      arrows to choose one, Enter to pick it, Escape to close.</p>
+    {% if args.mode %}<input type="hidden" name="mode" value="{{ args.mode }}">{% endif %}
+  </form>
+
+  <p class="hero-alt">Have a table already?
+    <a href="{{ url_for('start', dev=devq) }}">Start with your data</a> and see which charts it
+    can draw.</p>
+</section>
+
+<div id="results-region" aria-busy="false">
+  {% include "_results.html" %}
+</div>
+
+<dialog id="quick" class="sheet quick" aria-labelledby="quick-title">
+  <div id="quick-body"></div>
+</dialog>
+{% endblock %}
+
+{% block foot %}
+<script src="{{ url_for('static', filename='track.js') }}"></script>
+<script src="{{ url_for('static', filename='discover.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,216 @@
+{# Everything below the search box. Rendered whole on the server for the first
+   load and for every change after it, so a result card is written once. Filter
+   inputs belong to #search-form by attribute, which is what lets the page work
+   as a plain GET form with scripting off. #}
+{% from "_cards.html" import card with context %}
+{% set u = res.query %}
+{% set active = [] %}
+{% for g, vals in args.filters.items() %}{% for v in vals %}{% set _ = active.append((g, v)) %}{% endfor %}{% endfor %}
+
+<script type="application/json" id="res-meta">{{ {'query': res.query, 'total': res.total,
+  'complete': res.complete_total, 'sort': res.sort, 'mode': res.mode,
+  'filters': active | map('join', ':') | list} | tojson }}</script>
+
+{# Browsing by purpose is a row of pills -- All, or one purpose at a time -- and
+   every other facet is one quiet panel beside the sort. A purpose picked here is
+   also a checked (hidden) box, so it stays in the search when the query or
+   another filter changes, and the page still works as a plain form. #}
+{% set purpose = res.facets | selectattr('key', 'equalto', 'intent') | first %}
+{% set panel = res.facets | rejectattr('key', 'equalto', 'intent') | list %}
+<div class="filterbar" role="group" aria-label="Filters">
+  {% if purpose %}
+  {% set picked = purpose.options | selectattr('selected') | list %}
+  <ul class="purposes" aria-label="{{ purpose.label }}">
+    <li><a class="chip purpose{{ ' on' if not picked }}" id="purpose-all"
+           href="{{ search_url(args, clear_group='intent') }}"{% if not picked %} aria-current="true"{% endif %}>All</a></li>
+    {% for o in purpose.options if o.count or o.selected %}
+      <li><a class="chip purpose{{ ' on' if o.selected }}" id="purpose-{{ o.key }}" title="{{ o.label }}"
+             href="{{ search_url(args, only=('intent', o.key)) }}"{% if o.selected %} aria-current="true"{% endif %}>{{ taxonomy_short('intent', o.key) }}</a></li>
+    {% endfor %}
+  </ul>
+  {% for o in picked %}<input type="checkbox" form="search-form" name="intent" value="{{ o.key }}" checked hidden>{% endfor %}
+  {% endif %}
+</div>
+
+{# The count on the left; every other facet and the sort, quietly, on the right. #}
+<div class="results-bar">
+<div class="status-line">
+  <p class="count" id="result-count" aria-live="polite" aria-atomic="true">
+    {% if browsing %}{{ res.total }} charts in the library
+    {% elif res.total %}{{ res.complete_total if res.complete_total else res.total }}
+      {{ 'chart' if (res.complete_total or res.total) == 1 else 'charts' }}
+      {{ 'match' if res.complete_total else 'partly match' }}{% if args.q %} “{{ args.q }}”{% endif %}
+    {% else %}No charts match{% if args.q %} “{{ args.q }}”{% endif %}{% endif %}
+  </p>
+  {% if args.q and (u.intents or u.families or u.styles or u.features or u.corrections) %}
+  <p class="understood">
+    {% for c in u.corrections %}<span class="corr">Read “{{ c.from }}” as “{{ c.to }}”.</span> {% endfor %}
+    {% set parts = [] %}
+    {% for f in u.families %}{% set _ = parts.append(f.label) %}{% endfor %}
+    {% for i in u.intents if i.weight >= 0.6 %}{% set _ = parts.append(i.label) %}{% endfor %}
+    {% for s in u.styles %}{% set _ = parts.append(s.label) %}{% endfor %}
+    {% for s in u.features %}{% set _ = parts.append(s.label) %}{% endfor %}
+    {% if parts %}Looking for: {% for p in parts %}<b>{{ p }}</b>{{ ' · ' if not loop.last }}{% endfor %}{% endif %}
+  </p>
+  {% endif %}
+</div>
+
+  <div class="filter-tools" role="group" aria-label="More filters and sort">
+    {% set n_on = namespace(n=0) %}
+    {% for g in panel %}{% set n_on.n = n_on.n + (g.options | selectattr('selected') | list | length) %}{% endfor %}
+    <details class="fpop fmore">
+      <summary class="fbtn{{ ' on' if n_on.n }}">Filters{% if n_on.n %} <span class="fcount">{{ n_on.n }}</span>{% endif %}</summary>
+      <div class="fpanel wide">
+        {% for g in panel %}
+          <fieldset class="fgroup">
+            <legend>{{ g.label }}</legend>
+            {% for o in g.options %}
+              <label class="fopt{{ ' zero' if not o.count and not o.selected }}">
+                <input type="checkbox" form="search-form" name="{{ g.key }}" value="{{ o.key }}"
+                       {{ 'checked' if o.selected }}>
+                <span>{{ o.label }}</span><span class="n">{{ o.count }}</span>
+              </label>
+            {% endfor %}
+          </fieldset>
+        {% endfor %}
+        <button class="btn tiny noscript-only" form="search-form">Apply</button>
+      </div>
+    </details>
+
+    <label class="sortby">
+      <span>Sort</span>
+      <select name="sort" form="search-form" id="sort">
+        {% for s in res.sorts %}<option value="{{ s.key }}" {{ 'selected' if s.key == args.sort }}>{{ s.label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+</div>
+
+{# Purposes show in the pill row; the chips are every other filter in force. #}
+{% set shown = active | rejectattr(0, 'equalto', 'intent') | list %}
+{% if shown %}
+<div class="chips" aria-label="Active filters">
+  {% for g, v in shown %}
+    <a class="chip" href="{{ search_url(args, drop=(g, v)) }}" data-drop-group="{{ g }}" data-drop-key="{{ v }}">
+      {{ taxonomy_label(g, v) }} <span aria-hidden="true">&times;</span><span class="sr-only">(remove filter)</span></a>
+  {% endfor %}
+  <a class="chip-clear" href="{{ search_url(args, clear_filters=True) }}" data-clear>Clear all</a>
+</div>
+{% endif %}
+
+{% for n in res.notices %}<div class="banner soft">{{ n }}{% if res.total %} These are the closest the library has.{% endif %}</div>{% endfor %}
+
+{% if error %}
+  <div class="banner bad"><strong>Could not load the library.</strong> {{ error }}</div>
+{% endif %}
+
+{% if browsing %}
+  {% if stories %}
+  <section class="intro intro-tight">
+    <h2 class="section-h">Start from a story</h2>
+    <p class="lede">Real charts, drawn from real data. Open one to see how it is built, then
+      swap in your own numbers and words.</p>
+  </section>
+  <div class="grid">{% for c in stories %}{{ card(c, dev, loop.index) }}{% endfor %}</div>
+  {% endif %}
+  <section class="intro{{ ' intro-next' if stories }}">
+    <h2 class="section-h">Or start from a basic shape</h2>
+    <p class="lede">Each one opens with sample data you can replace with your own.</p>
+  </section>
+  <div class="grid">
+    {% for c in basics %}{{ card(c, dev, stories|length + loop.index) }}{% endfor %}
+    {% for e in undescribed %}
+      <article class="card card-flat">
+        <div class="shot empty">
+          <p class="empty-h">Not described yet</p>
+          <p class="empty-d">No demo data or description, so it cannot be previewed or opened.</p>
+        </div>
+        <div class="card-body">
+          <h2>{{ e.title }}</h2>
+          <p class="form">{{ e.viz_types | join(', ') or 'Unknown form' }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {# How it works. Every claim here is something the app does today; the numbers
+     are the library's own, counted on this request. #}
+  <section class="how" aria-labelledby="how-h">
+    <div class="how-main">
+      <p class="eyebrow mint">How it works</p>
+      <h2 class="section-h" id="how-h">From a spreadsheet to a finished chart</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3 class="step-h">Pick a chart</h3>
+          <p>Search by what you want to show or how it should look, or open one of the
+            stories above.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3 class="step-h">Add your data</h3>
+          <p>Paste rows or choose a CSV file. Your table is checked against the chart and
+            drawn with it, so you see it work before you keep it.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3 class="step-h">Download</h3>
+          <p>Write your own title, subtitle and source line, then take the chart away as
+            PNG or SVG.</p>
+        </li>
+      </ol>
+    </div>
+    <aside class="how-facts" aria-label="The library today">
+      <p class="fact"><b>{{ res.total }}</b> charts in the library</p>
+      {% if stories %}<p class="fact"><b>{{ stories | length }}</b> drawn from real data</p>{% endif %}
+      <p class="fact"><b>PNG · SVG</b> downloads</p>
+      <a class="btn mint" href="{{ url_for('start', dev=1 if dev else None) }}">Start with your data</a>
+      <p class="how-note">Your data is sent only to draw the charts. Nothing about it is
+        stored or logged.</p>
+    </aside>
+  </section>
+{% elif res.total %}
+  {% if complete %}
+    <div class="grid" id="results">{% for c in complete %}{{ card(c, dev, loop.index, 'search') }}{% endfor %}</div>
+  {% endif %}
+  {% if partial %}
+    <section class="intro{{ ' intro-next' if complete }}">
+      <h2 class="section-h">{{ 'Partly matching' if complete else 'Nothing has everything you asked for' }}</h2>
+      <p class="lede">{{ 'These have some of what you asked for.' if complete else 'These come closest. Each says what it lacks.' }}</p>
+    </section>
+    <div class="grid">{% for c in partial %}{{ card(c, dev, complete|length + loop.index, 'search') }}{% endfor %}</div>
+  {% endif %}
+  {% if more %}
+    <p class="more"><a class="btn quiet" href="{{ search_url(args) }}&page={{ args.page + 1 }}" data-more>Show more</a></p>
+  {% endif %}
+{% else %}
+  <section class="empty-state" aria-labelledby="empty-h">
+    <h2 id="empty-h">Nothing in the library matches that yet</h2>
+    {% for m in res.recovery.messages %}<p>{{ m }}</p>{% endfor %}
+    {% if res.recovery.actions %}
+      <p class="try">Try instead:</p>
+      <ul class="recover">
+        {% for a in res.recovery.actions %}
+          <li>
+            {% if a.kind == 'remove_filter' %}<a class="chip" href="{{ search_url(args, drop=(a.group, a.key)) }}">{{ a.label }} · {{ a.count }}</a>
+            {% elif a.kind == 'clear_filters' %}<a class="chip" href="{{ search_url(args, clear_filters=True) }}">{{ a.label }} · {{ a.count }}</a>
+            {% else %}<a class="chip" href="{{ search_url(args, q=a.q) }}">{{ a.label }} · {{ a.count }}</a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if starters %}
+      <p class="try">Or start from what you want to show:</p>
+      <ul class="recover">
+        {% for s in starters %}<li><a class="chip" href="{{ search_url({}, q=s.q) }}">{{ s.label }}</a></li>{% endfor %}
+      </ul>
+    {% endif %}
+    <p class="try">Have the data already? <a href="{{ url_for('start') }}">Start with your data</a> and see what it can draw.</p>
+  </section>
+  {% if alternatives %}
+    <section class="intro intro-next">
+      <h2 class="section-h">For {{ res.recovery.alternatives_for | join(' or ') | lower }}, the library has</h2>
+    </section>
+    <div class="grid">{% for c in alternatives %}{{ card(c, dev, loop.index, 'recovery') }}{% endfor %}</div>
+  {% endif %}
+{% endif %}
