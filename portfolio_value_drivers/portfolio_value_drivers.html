@@ -26,7 +26,8 @@ const CONFIG = {
   title: "Active products by value driver",
   subtitle: "Each team's active products, grouped by the value driver they contribute to",
   legend: { primary: "Primary value driver", secondary: "Secondary value driver" },
-  sortTeamsBy: "Revenue",          // teams ordered descending by this driver's total (primary + secondary); null = keep input order
+  sortTeamsBy: "Revenue",          // teams ordered descending by this driver; null = keep input order
+  sortMetric: "primary",           // "primary" = products where it is the primary driver | "total" = primary + secondary
   yAxisLabel: "Active products",
   drivers: {                       // one hue per value driver
     "Revenue":        "#2E6FBA",
@@ -57,7 +58,8 @@ const driverNames = Object.keys(CONFIG.drivers);
 const total = (t, d) => t[d].primary + t[d].secondary;
 
 const teams = CONFIG.teams.slice();
-if (CONFIG.sortTeamsBy) teams.sort((a, b) => total(b, CONFIG.sortTeamsBy) - total(a, CONFIG.sortTeamsBy));
+const sortVal = t => CONFIG.sortMetric === 'primary' ? t[CONFIG.sortTeamsBy].primary : total(t, CONFIG.sortTeamsBy);
+if (CONFIG.sortTeamsBy) teams.sort((a, b) => sortVal(b) - sortVal(a) || total(b, CONFIG.sortTeamsBy) - total(a, CONFIG.sortTeamsBy));   // ties broken by total
 
 const maxVal = Math.max(...teams.flatMap(t => driverNames.map(d => total(t, d))));
 const yMax = Math.ceil(maxVal / 2) * 2 + 1;
@@ -109,7 +111,7 @@ teams.forEach((t, ti) => {
     el('title', {}, g, `${t.name} · ${d}\nPrimary: ${primary}\nSecondary: ${secondary}\nTotal: ${primary + secondary}`);
     // primary (solid, bottom)
     el('rect', { x, y:yS(primary), width:barW, height:yS(0) - yS(primary), fill:c, stroke:c }, g);
-    // secondary (hatched, on top)
+    // secondary (light tint, on top)
     el('rect', { x, y:yS(primary + secondary), width:barW, height:yS(primary) - yS(primary + secondary), fill:c + '4D' }, g);
   });
   el('text', { x:M.l + ti * groupW + groupW/2, y:M.t + plotH + 28, 'text-anchor':'middle', 'font-size':14, 'font-weight':600 }, svg, t.name);

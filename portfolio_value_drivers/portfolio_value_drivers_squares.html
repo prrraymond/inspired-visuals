@@ -26,7 +26,8 @@ const CONFIG = {
   title: "Active products by value driver",
   subtitle: "Each team's active products, grouped by the value driver they contribute to",
   legend: { primary: "Primary value driver", secondary: "Secondary value driver" },
-  sortTeamsBy: "Revenue",          // teams ordered descending by this driver's total (primary + secondary); null = keep input order
+  sortTeamsBy: "Revenue",          // teams ordered descending by this driver; null = keep input order
+  sortMetric: "primary",           // "primary" = products where it is the primary driver | "total" = primary + secondary
   yAxisLabel: "Active products",
   drivers: {                       // one hue per value driver
     "Revenue":        "#2E6FBA",
@@ -57,7 +58,8 @@ const driverNames = Object.keys(CONFIG.drivers);
 const total = (t, d) => t[d].primary + t[d].secondary;
 
 const teams = CONFIG.teams.slice();
-if (CONFIG.sortTeamsBy) teams.sort((a, b) => total(b, CONFIG.sortTeamsBy) - total(a, CONFIG.sortTeamsBy));
+const sortVal = t => CONFIG.sortMetric === 'primary' ? t[CONFIG.sortTeamsBy].primary : total(t, CONFIG.sortTeamsBy);
+if (CONFIG.sortTeamsBy) teams.sort((a, b) => sortVal(b) - sortVal(a) || total(b, CONFIG.sortTeamsBy) - total(a, CONFIG.sortTeamsBy));   // ties broken by total
 
 const maxVal = Math.max(...teams.flatMap(t => driverNames.map(d => total(t, d))));
 const yMax = Math.ceil(maxVal / 2) * 2 + 1;
@@ -112,7 +114,7 @@ teams.forEach((t, ti) => {
     const { primary, secondary } = t[d];
     const g = el('g', { class:'bar' });
     el('title', {}, g, `${t.name} · ${d}\nPrimary: ${primary}\nSecondary: ${secondary}\nTotal: ${primary + secondary}`);
-    // one square per product: primary (solid) first from the baseline, then secondary (hatched) on top
+    // one square per product: primary (solid) first from the baseline, then secondary (light tint) on top
     const x0 = x + (barW - sq) / 2;
     for (let k = 0; k < primary + secondary; k++) {
       const y = yS(0) - (k + 1) * cell + GAP / 2;
