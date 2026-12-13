@@ -44,7 +44,6 @@
   .bar { display:inline-block; vertical-align:middle; width:38px; height:7px; background:#e8e8ec; border-radius:4px; overflow:hidden; margin-right:6px; }
   .bar b { display:block; height:100%; background:#556; }
   .stage { font-size:11px; padding:1px 7px; border-radius:9px; background:#eef0f5; color:#445; }
-  svg.spark { vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -72,26 +71,26 @@ const CONFIG = {
   // Row bands, TOP to BOTTOM. A product lands in the smallest band whose `max` its users are below (clamped to the top band).
   bands: [ { label:"<20k", max:20000 }, { label:"<10k", max:10000 }, { label:"<5k", max:5000 }, { label:"<1k", max:1000 } ],
   // Dummy data. `users` places the product; the rest only feeds the context table.
-  //   growth = change in users over the last 6 months (0.4 = +40%), target = target users, value = est. annual value ($M)
+  //   target = target users, value = est. annual value ($M)
   products: [
-    { name:"Atlas Pricing",   team:"Team A", primary:"Revenue",        secondary:["Efficiency"],     users:14200, growth: 0.35, target:20000, value:4.2, launched:"Mar 2023", stage:"Scaling" },
-    { name:"LeadScore",       team:"Team D", primary:"Revenue",        secondary:[],                 users:8300,  growth: 0.12, target:10000, value:2.6, launched:"Aug 2023", stage:"Mature"  },
-    { name:"Upsell Engine",   team:"Team H", primary:"Revenue",        secondary:["Efficiency"],     users:3900,  growth: 0.80, target:8000,  value:1.8, launched:"Jan 2024", stage:"Scaling" },
-    { name:"Quote Builder",   team:"Team A", primary:"Revenue",        secondary:["Cost reduction"], users:760,   growth: 0.05, target:3000,  value:0.6, launched:"Jun 2024", stage:"Pilot"   },
-    { name:"Churn Radar",     team:"Team B", primary:"Revenue",        secondary:[],                 users:640,   growth: 0.50, target:2000,  value:0.9, launched:"Sep 2024", stage:"Pilot"   },
-    { name:"Promo Planner",   team:"Team F", primary:"Revenue",        secondary:["Efficiency"],     users:520,   growth:-0.10, target:2500,  value:0.5, launched:"Nov 2024", stage:"Pilot"   },
-    { name:"Bid Assist",      team:"Team C", primary:"Revenue",        secondary:[],                 users:310,   growth: 0.20, target:1500,  value:0.3, launched:"Feb 2025", stage:"Pilot"   },
-    { name:"Partner Portal",  team:"Team G", primary:"Revenue",        secondary:["Cost reduction"], users:180,   growth: 0.90, target:1200,  value:0.2, launched:"Apr 2025", stage:"Pilot"   },
-    { name:"Workflow Hub",    team:"Team E", primary:"Efficiency",     secondary:["Cost reduction"], users:9100,  growth: 0.18, target:12000, value:3.1, launched:"May 2023", stage:"Scaling" },
-    { name:"Doc Automator",   team:"Team D", primary:"Efficiency",     secondary:["Revenue"],        users:7600,  growth: 0.25, target:9000,  value:2.2, launched:"Oct 2023", stage:"Scaling" },
-    { name:"Ticket Triage",   team:"Team B", primary:"Efficiency",     secondary:[],                 users:4200,  growth: 0.04, target:6000,  value:1.4, launched:"Feb 2024", stage:"Mature"  },
-    { name:"Report Builder",  team:"Team F", primary:"Efficiency",     secondary:[],                 users:3100,  growth:-0.06, target:5000,  value:0.8, launched:"Jul 2024", stage:"Mature"  },
-    { name:"Onboarding Bot",  team:"Team C", primary:"Efficiency",     secondary:["Cost reduction"], users:870,   growth: 0.60, target:2500,  value:0.5, launched:"Dec 2024", stage:"Pilot"   },
-    { name:"Invoice Matcher", team:"Team G", primary:"Cost reduction", secondary:["Efficiency"],     users:8800,  growth: 0.10, target:10000, value:3.4, launched:"Jan 2023", stage:"Mature"  },
-    { name:"Spend Optimizer", team:"Team D", primary:"Cost reduction", secondary:[],                 users:4500,  growth: 0.30, target:7000,  value:2.0, launched:"Apr 2024", stage:"Scaling" },
-    { name:"Vendor Insights", team:"Team E", primary:"Cost reduction", secondary:["Revenue"],        users:2700,  growth: 0.15, target:4000,  value:1.1, launched:"Aug 2024", stage:"Scaling" },
-    { name:"Energy Monitor",  team:"Team H", primary:"Cost reduction", secondary:[],                 users:420,   growth: 0.02, target:1500,  value:0.4, launched:"Jan 2025", stage:"Pilot"   },
-    { name:"Contract Review", team:"Team A", primary:"Cost reduction", secondary:["Efficiency"],     users:290,   growth: 0.40, target:2000,  value:0.3, launched:"Mar 2025", stage:"Pilot"   },
+    { name:"Atlas Pricing",   team:"Team A", primary:"Revenue",        secondary:["Efficiency"],     users:14200, target:20000, value:4.2, launched:"Mar 2023", stage:"Scaling" },
+    { name:"LeadScore",       team:"Team D", primary:"Revenue",        secondary:[],                 users:8300,  target:10000, value:2.6, launched:"Aug 2023", stage:"Mature"  },
+    { name:"Upsell Engine",   team:"Team H", primary:"Revenue",        secondary:["Efficiency"],     users:3900,  target:8000,  value:1.8, launched:"Jan 2024", stage:"Scaling" },
+    { name:"Quote Builder",   team:"Team A", primary:"Revenue",        secondary:["Cost reduction"], users:760,   target:3000,  value:0.6, launched:"Jun 2024", stage:"Pilot"   },
+    { name:"Churn Radar",     team:"Team B", primary:"Revenue",        secondary:[],                 users:640,   target:2000,  value:0.9, launched:"Sep 2024", stage:"Pilot"   },
+    { name:"Promo Planner",   team:"Team F", primary:"Revenue",        secondary:["Efficiency"],     users:520,   target:2500,  value:0.5, launched:"Nov 2024", stage:"Pilot"   },
+    { name:"Bid Assist",      team:"Team C", primary:"Revenue",        secondary:[],                 users:310,   target:1500,  value:0.3, launched:"Feb 2025", stage:"Pilot"   },
+    { name:"Partner Portal",  team:"Team G", primary:"Revenue",        secondary:["Cost reduction"], users:180,   target:1200,  value:0.2, launched:"Apr 2025", stage:"Pilot"   },
+    { name:"Workflow Hub",    team:"Team E", primary:"Efficiency",     secondary:["Cost reduction"], users:9100,  target:12000, value:3.1, launched:"May 2023", stage:"Scaling" },
+    { name:"Doc Automator",   team:"Team D", primary:"Efficiency",     secondary:["Revenue"],        users:7600,  target:9000,  value:2.2, launched:"Oct 2023", stage:"Scaling" },
+    { name:"Ticket Triage",   team:"Team B", primary:"Efficiency",     secondary:[],                 users:4200,  target:6000,  value:1.4, launched:"Feb 2024", stage:"Mature"  },
+    { name:"Report Builder",  team:"Team F", primary:"Efficiency",     secondary:[],                 users:3100,  target:5000,  value:0.8, launched:"Jul 2024", stage:"Mature"  },
+    { name:"Onboarding Bot",  team:"Team C", primary:"Efficiency",     secondary:["Cost reduction"], users:870,   target:2500,  value:0.5, launched:"Dec 2024", stage:"Pilot"   },
+    { name:"Invoice Matcher", team:"Team G", primary:"Cost reduction", secondary:["Efficiency"],     users:8800,  target:10000, value:3.4, launched:"Jan 2023", stage:"Mature"  },
+    { name:"Spend Optimizer", team:"Team D", primary:"Cost reduction", secondary:[],                 users:4500,  target:7000,  value:2.0, launched:"Apr 2024", stage:"Scaling" },
+    { name:"Vendor Insights", team:"Team E", primary:"Cost reduction", secondary:["Revenue"],        users:2700,  target:4000,  value:1.1, launched:"Aug 2024", stage:"Scaling" },
+    { name:"Energy Monitor",  team:"Team H", primary:"Cost reduction", secondary:[],                 users:420,   target:1500,  value:0.4, launched:"Jan 2025", stage:"Pilot"   },
+    { name:"Contract Review", team:"Team A", primary:"Cost reduction", secondary:["Efficiency"],     users:290,   target:2000,  value:0.3, launched:"Mar 2025", stage:"Pilot"   },
   ],
 };
 // =========================================================
@@ -137,23 +136,16 @@ if (CONFIG.colorBy === 'team')                                                 /
   Object.keys(CONFIG.teamColors).forEach(k => el('span', '', $('legend'), `<i style="background:${CONFIG.teamColors[k]}"></i>${k}`));
 
 // ---------- context table ----------
-const spark = p => {                      // 6-month trend, derived from growth (dummy); replace with real monthly values
-  const pts = Array.from({ length:6 }, (_, i) => p.users / (1 + p.growth) * (1 + p.growth * (i / 5) + 0.03 * Math.sin(i * 2.1 + p.n)));
-  const lo = Math.min(...pts), hi = Math.max(...pts), w = 50, h = 16;
-  const path = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / 5 * w).toFixed(1)},${(h - (hi === lo ? h/2 : (v - lo) / (hi - lo) * (h - 2)) - 1).toFixed(1)}`).join(' ');
-  const col = p.growth >= 0 ? '#2E9E6B' : '#C2495B';
-  return `<svg class="spark" width="${w}" height="${h}"><path d="${path}" fill="none" stroke="${col}" stroke-width="1.6"/></svg> <span style="color:${col}">${p.growth >= 0 ? '+' : ''}${Math.round(p.growth * 100)}%</span>`;
-};
 const chip = d => `<span class="chip" style="background:${CONFIG.driverColors[d]}"></span>`;
 const t = $('tbl');
-t.innerHTML = '<thead><tr><th>Product</th><th>Team</th><th>Also drives</th><th>Stage</th><th>6-mo trend</th><th>Vs. target</th><th class="num">Est. value</th></tr></thead>';
+t.innerHTML = '<thead><tr><th>Product</th><th>Team</th><th>Also drives</th><th>Stage</th><th>Vs. target</th><th class="num">Est. value</th></tr></thead>';
 const tb = el('tbody', '', t);
 ordered.forEach(p => {
   const pct = Math.min(100, Math.round(p.users / p.target * 100));
   const tr = el('tr', '', tb,
     `<td><span class="badge" style="background:${colorOf(p)}">${code(p)}</span><b>${p.name}</b></td><td>${p.team}</td>` +
     `<td>${p.secondary.length ? p.secondary.map(d => chip(d) + d).join(' &nbsp;') : '<span style="color:#aaa">–</span>'}</td>` +
-    `<td><span class="stage">${p.stage}</span></td><td>${spark(p)}</td>` +
+    `<td><span class="stage">${p.stage}</span></td>` +
     `<td><span class="bar"><b style="width:${pct}%"></b></span>${pct}%</td><td class="num">$${p.value.toFixed(1)}M</td>`);
   tr.dataset.n = p.n;
 });
