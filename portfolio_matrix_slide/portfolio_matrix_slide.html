@@ -21,16 +21,14 @@
   .rowlabels { display:grid; grid-auto-rows:minmax(104px,1fr); }
   .rowlabels div { display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-size:13px; font-weight:600; color:#444; }
   .grid { display:grid; grid-template-columns:repeat(3, 1fr); grid-auto-rows:minmax(104px,1fr); border-left:2px solid #333; border-bottom:2px solid #333; }
-  .cell { position:relative; border-top:1px solid #fff; border-right:1px solid #fff; padding:20px 8px 8px; display:flex; flex-wrap:wrap; gap:5px; align-content:center; justify-content:center; }
-  .count { position:absolute; top:4px; right:7px; font-size:11px; font-weight:600; color:#445; opacity:.75; }
-  .dot { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:#fff; cursor:default; box-sizing:border-box; border:2px solid transparent; }
+  .cell { position:relative; border-top:1px solid #fff; border-right:1px solid #fff; padding:8px; display:flex; flex-wrap:wrap; gap:5px; align-content:center; justify-content:center; }
+    .dot { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:#fff; cursor:default; box-sizing:border-box; border:2px solid transparent; }
   .dot.hl { border-color:#f2b600; box-shadow:0 0 0 2px #fff3c4; }
   .xlabels { display:grid; grid-template-columns:repeat(3, 1fr); margin:6px 0 0 74px; }
   .xlabels div { text-align:center; font-size:13px; font-weight:600; }
   .xtitle { text-align:center; font-size:12px; color:#555; margin:2px 0 0 74px; }
   #legend { font-size:11px; color:#555; margin:6px 0 0 74px; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
   #legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; }
-  #legend .ramp { width:70px; height:8px; border-radius:2px; margin:0 4px; }
 
   /* ---------- context table (right) ---------- */
   #right { min-width:0; overflow:hidden; }
@@ -61,10 +59,10 @@
 // ============ CONFIG (swap in real data here) ============
 const CONFIG = {
   title: "Where our products cluster by adoption and primary value driver",
-  subtitle: "Each numbered dot is an active product; darker cells hold more products. Detail for each number is in the table.",
+  subtitle: "Each numbered dot is an active product, colored by its primary value driver. Detail for each number is in the table.",
   xTitle: "Primary value driver",
   yTitle: "Adoption threshold (active users)",
-  colorBy: "none",                    // "none" (one neutral color) | "team" | "driver"
+  colorBy: "driver",                  // "driver" (matches the bar chart) | "team" | "none" (one neutral color)
   neutral: "#2B3A67",
   driverColors: { "Revenue":"#2E6FBA", "Efficiency":"#2E9E6B", "Cost reduction":"#D9822B" },
   teamColors:   { "Team A":"#2E6FBA","Team B":"#2E9E6B","Team C":"#D9822B","Team D":"#8E5BB5","Team E":"#C2495B","Team F":"#3B9AA8","Team G":"#9A7B2F","Team H":"#6B7280" },
@@ -121,14 +119,9 @@ el('div', 'ylabel', m, CONFIG.yTitle);
 const rl = el('div', 'rowlabels', m);
 CONFIG.bands.forEach(b => el('div', '', rl, b.label));
 const grid = el('div', 'grid', m);
-const counts = {};
-CONFIG.products.forEach(p => { const k = p.row + ',' + p.col; counts[k] = (counts[k] || 0) + 1; });
-const maxCount = Math.max(...Object.values(counts));
 CONFIG.bands.forEach((b, r) => driverNames.forEach((d, c) => {
-  const k = r + ',' + c, n = counts[k] || 0;
   const cell = el('div', 'cell', grid);
-  cell.style.background = `rgba(43,58,103,${0.05 + 0.30 * n / maxCount})`;     // darker = more products
-  if (n) el('span', 'count', cell, n);
+  cell.style.background = CONFIG.driverColors[d] + '14';                       // light tint of the column's driver color
   ordered.filter(p => p.row === r && p.col === c).forEach(p => {
     const dot = el('div', 'dot', cell, p.n);
     dot.style.background = colorOf(p); dot.dataset.n = p.n;
@@ -138,12 +131,8 @@ CONFIG.bands.forEach((b, r) => driverNames.forEach((d, c) => {
 driverNames.forEach(d => el('div', '', $('xl'), d));
 $('xt').textContent = CONFIG.xTitle;
 
-const lg = $('legend');
-el('span', '', lg, 'Cell shade:<span class="ramp" style="display:inline-block;background:linear-gradient(90deg,rgba(43,58,103,.05),rgba(43,58,103,.35))"></span>more products');
-if (CONFIG.colorBy !== 'none') {
-  const map = CONFIG.colorBy === 'team' ? CONFIG.teamColors : CONFIG.driverColors;
-  Object.keys(map).forEach(k => el('span', '', lg, `<i style="background:${map[k]}"></i>${k}`));
-}
+if (CONFIG.colorBy === 'team')                                                 // key only needed when color isn't the column
+  Object.keys(CONFIG.teamColors).forEach(k => el('span', '', $('legend'), `<i style="background:${CONFIG.teamColors[k]}"></i>${k}`));
 
 // ---------- context table ----------
 const spark = p => {                      // 6-month trend, derived from growth (dummy); replace with real monthly values
