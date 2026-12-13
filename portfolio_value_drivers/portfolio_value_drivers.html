@@ -26,8 +26,7 @@ const CONFIG = {
   title: "Active products by value driver",
   subtitle: "Each team's active products, grouped by the value driver they contribute to",
   legend: { primary: "Primary value driver", secondary: "Secondary value driver" },
-  sortWithinTeam: true,            // sketch: tallest -> shortest within each team
-  showDriverLabels: true,          // small driver label above each bar
+  sortTeamsBy: "Revenue",          // teams ordered descending by this driver's total (primary + secondary); null = keep input order
   yAxisLabel: "Active products",
   drivers: {                       // one hue per value driver
     "Revenue":        "#2E6FBA",
@@ -41,6 +40,9 @@ const CONFIG = {
     { name:"Team C", "Revenue":{primary:1,secondary:4}, "Efficiency":{primary:1,secondary:3}, "Cost reduction":{primary:1,secondary:2} },
     { name:"Team D", "Revenue":{primary:4,secondary:2}, "Efficiency":{primary:3,secondary:5}, "Cost reduction":{primary:3,secondary:6} },
     { name:"Team E", "Revenue":{primary:1,secondary:3}, "Efficiency":{primary:3,secondary:5}, "Cost reduction":{primary:1,secondary:2} },
+    { name:"Team F", "Revenue":{primary:3,secondary:2}, "Efficiency":{primary:5,secondary:1}, "Cost reduction":{primary:2,secondary:3} },
+    { name:"Team G", "Revenue":{primary:2,secondary:2}, "Efficiency":{primary:1,secondary:4}, "Cost reduction":{primary:4,secondary:2} },
+    { name:"Team H", "Revenue":{primary:6,secondary:1}, "Efficiency":{primary:2,secondary:2}, "Cost reduction":{primary:1,secondary:1} },
   ],
 };
 // =========================================================
@@ -54,7 +56,10 @@ const plotW = W - M.l - M.r, plotH = H - M.t - M.b;
 const driverNames = Object.keys(CONFIG.drivers);
 const total = (t, d) => t[d].primary + t[d].secondary;
 
-const maxVal = Math.max(...CONFIG.teams.flatMap(t => driverNames.map(d => total(t, d))));
+const teams = CONFIG.teams.slice();
+if (CONFIG.sortTeamsBy) teams.sort((a, b) => total(b, CONFIG.sortTeamsBy) - total(a, CONFIG.sortTeamsBy));
+
+const maxVal = Math.max(...teams.flatMap(t => driverNames.map(d => total(t, d))));
 const yMax = Math.ceil(maxVal / 2) * 2 + 1;
 const yS = v => M.t + plotH - (v / yMax) * plotH;
 
@@ -80,11 +85,17 @@ el('rect', { width:7, height:7, fill:'#fff' }, hatchGrey);
 el('line', { x1:0, y1:0, x2:0, y2:7, stroke:'#555', 'stroke-width':2.5 }, hatchGrey);
 
 // legend (top, per sketch)
-const lg = el('g', { transform:`translate(${W/2 - 230}, 14)` });
+const lg = el('g', { transform:`translate(${W/2 - 400}, 14)` });
 el('rect', { x:0, y:0, width:18, height:18, fill:'#555', stroke:'#555' }, lg);
 el('text', { x:26, y:14, 'font-size':13 }, lg, CONFIG.legend.primary);
 el('rect', { x:230, y:0, width:18, height:18, fill:'url(#hatchGrey)', stroke:'#555' }, lg);
 el('text', { x:256, y:14, 'font-size':13 }, lg, CONFIG.legend.secondary);
+// driver color key
+driverNames.forEach((d, i) => {
+  const x0 = 470 + i * 110;
+  el('rect', { x:x0, y:2, width:14, height:14, fill:CONFIG.drivers[d] }, lg);
+  el('text', { x:x0 + 20, y:14, 'font-size':13 }, lg, d);
+});
 
 // y axis + gridlines
 for (let v = 0; v <= yMax; v += 2) {
@@ -96,15 +107,13 @@ el('line', { x1:M.l, x2:M.l, y1:M.t, y2:M.t + plotH, stroke:'#333', 'stroke-widt
 el('line', { x1:M.l, x2:W - M.r, y1:M.t + plotH, y2:M.t + plotH, stroke:'#333', 'stroke-width':1.5 });
 
 // bars
-const groupW = plotW / CONFIG.teams.length;
+const groupW = plotW / teams.length;
 const barGap = 4, groupPad = 0.14 * groupW;
 const barW = (groupW - 2 * groupPad - barGap * (driverNames.length - 1)) / driverNames.length;
 
-CONFIG.teams.forEach((t, ti) => {
+teams.forEach((t, ti) => {
   const gx = M.l + ti * groupW + groupPad;
-  let order = driverNames.slice();
-  if (CONFIG.sortWithinTeam) order.sort((a, b) => total(t, b) - total(t, a));
-  order.forEach((d, di) => {
+  driverNames.forEach((d, di) => {
     const x = gx + di * (barW + barGap);
     const c = CONFIG.drivers[d], idx = driverNames.indexOf(d);
     const { primary, secondary } = t[d];
@@ -114,8 +123,6 @@ CONFIG.teams.forEach((t, ti) => {
     el('rect', { x, y:yS(primary), width:barW, height:yS(0) - yS(primary), fill:c, stroke:c }, g);
     // secondary (hatched, on top)
     el('rect', { x, y:yS(primary + secondary), width:barW, height:yS(primary) - yS(primary + secondary), fill:`url(#hatch${idx})`, stroke:c, 'stroke-width':1.5 }, g);
-    if (CONFIG.showDriverLabels)
-      el('text', { x:x + barW/2, y:yS(primary + secondary) - 6, 'text-anchor':'middle', 'font-size':11, fill:c }, svg, d);
   });
   el('text', { x:M.l + ti * groupW + groupW/2, y:M.t + plotH + 28, 'text-anchor':'middle', 'font-size':14, 'font-weight':600 }, svg, t.name);
 });
