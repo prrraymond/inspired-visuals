@@ -81,23 +81,11 @@ const barW = (groupW - 2 * groupPad - barGap * (driverNames.length - 1)) / drive
 const cell = Math.min(barW, plotH / yMax), sq = cell;   // unit square (cell) size
 const yS = v => M.t + plotH - v * cell;
 
-// hatch patterns, one per driver color
-const defs = el('defs');
-driverNames.forEach((d, i) => {
-  const c = CONFIG.drivers[d];
-  const p = el('pattern', { id:`hatch${i}`, width:9, height:9, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)' }, defs);
-  el('rect', { width:9, height:9, fill:'#fff' }, p);
-  el('line', { x1:0, y1:0, x2:0, y2:9, stroke:c, 'stroke-width':1.1, 'stroke-opacity':.55 }, p);
-});
-const hatchGrey = el('pattern', { id:'hatchGrey', width:9, height:9, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)' }, defs);
-el('rect', { width:9, height:9, fill:'#fff' }, hatchGrey);
-el('line', { x1:0, y1:0, x2:0, y2:9, stroke:'#555', 'stroke-width':1.1, 'stroke-opacity':.55 }, hatchGrey);
-
 // legend (top, per sketch)
 const lg = el('g', { transform:`translate(${W/2 - 400}, 14)` });
 el('rect', { x:0, y:0, width:18, height:18, fill:'#555', stroke:'#555' }, lg);
 el('text', { x:26, y:14, 'font-size':13 }, lg, CONFIG.legend.primary);
-el('rect', { x:230, y:0, width:18, height:18, fill:'url(#hatchGrey)', stroke:'#555', 'stroke-opacity':.55 }, lg);
+el('rect', { x:230, y:0, width:18, height:18, fill:'#555', 'fill-opacity':.3 }, lg);
 el('text', { x:256, y:14, 'font-size':13 }, lg, CONFIG.legend.secondary);
 // driver color key
 driverNames.forEach((d, i) => {
@@ -129,7 +117,7 @@ teams.forEach((t, ti) => {
     for (let k = 0; k < primary + secondary; k++) {
       const y = yS(0) - (k + 1) * cell + GAP / 2;
       const solid = k < primary;
-      el('rect', { x:x0 + GAP / 2, y, width:sq - GAP, height:cell - GAP, fill: solid ? c : `url(#hatch${idx})`, stroke:c, 'stroke-width': solid ? 1.5 : 1, 'stroke-opacity': solid ? 1 : .55 }, g);
+      el('rect', { x:x0 + GAP / 2, y, width:sq - GAP, height:cell - GAP, fill: solid ? c : c + '4D', stroke: solid ? c : 'none', 'stroke-width':1.5 }, g);
     }
   });
   el('text', { x:M.l + ti * groupW + groupW/2, y:M.t + plotH + 28, 'text-anchor':'middle', 'font-size':14, 'font-weight':600 }, svg, t.name);
