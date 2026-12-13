@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Adoption Matrix</title>
+<style>
+  html, body { margin:0; height:100%; background:#e9e9ec; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:#222; }
+  #viewport { width:100%; height:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  /* fixed 16:9 slide, scaled to fit the window */
+  #slide { width:1280px; height:720px; background:#fff; box-shadow:0 4px 18px rgba(0,0,0,.15); flex:none; transform-origin:center center;
+           display:grid; grid-template-rows:auto 1fr; padding:28px 36px 24px; box-sizing:border-box; gap:14px; }
+  header h1 { margin:0; font-size:26px; }
+  header p  { margin:4px 0 0; color:#666; font-size:14px; }
+  main { display:grid; grid-template-columns:55fr 45fr; gap:28px; min-height:0; }
+
+  /* ---------- matrix ---------- */
+  #matrix { display:grid; grid-template-columns:26px 54px repeat(3, 1fr); grid-template-rows:1fr; min-height:0; }
+  #matrix .ylabel { writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; font-size:12px; color:#555; align-self:center; }
+  .grid { grid-column:3 / span 3; display:grid; grid-template-columns:repeat(3, 1fr); grid-auto-rows:1fr; border-left:2px solid #333; border-bottom:2px solid #333; min-height:0; }
+  .rowlabels { grid-column:2; display:grid; grid-auto-rows:1fr; }
+  .rowlabels div { display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-size:13px; font-weight:600; color:#444; }
+  .cell { border-top:1px solid #d8d8dc; border-right:1px solid #d8d8dc; padding:8px 10px; display:flex; flex-direction:column; gap:4px; justify-content:center; overflow:hidden; }
+  .prod { white-space:nowrap; display:flex; align-items:center; gap:6px; font-size:12px; line-height:1.15; cursor:default; padding:1px 3px; border-radius:3px; }
+  .dot { width:11px; height:11px; border-radius:50%; flex:none; }
+  .prod.hl, tr.hl { background:#fff3c4; }
+  .xlabels { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:6px; }
+  .xlabels div { text-align:center; font-size:13px; font-weight:600; }
+  .xtitle { text-align:center; font-size:12px; color:#555; margin-top:2px; }
+  #left { min-width:0; display:grid; grid-template-rows:1fr auto auto; min-height:0; }
+
+  /* ---------- table ---------- */
+  #right { min-height:0; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th { text-align:left; font-weight:600; color:#555; border-bottom:2px solid #333; padding:5px 6px; }
+  td { padding:4px 6px; border-bottom:1px solid #e4e4e8; white-space:nowrap; }
+  td.num, th.num { text-align:right; }
+  .chip { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:middle; }
+  .pill { display:inline-flex; align-items:center; gap:5px; }
+</style>
+</head>
+<body>
+<div id="viewport">
+ <div id="slide">
+  <header><h1 id="title"></h1><p id="subtitle"></p></header>
+  <main>
+    <section id="left"><div id="matrix"></div><div class="xlabels" id="xl" style="margin-left:80px"></div><div class="xtitle" id="xt" style="margin-left:80px"></div></section>
+    <section id="right"><table id="tbl"></table></section>
+  </main>
+ </div>
+</div>
+<script>
+// ============ CONFIG (swap in real data here) ============
+const CONFIG = {
+  title: "Where our products sit: adoption by primary value driver",
+  subtitle: "Each dot is an active product, placed by adoption level and the value driver it mainly serves",
+  xTitle: "Primary value driver",
+  yTitle: "Adoption threshold (active users)",
+  drivers: { "Revenue":"#2E6FBA", "Efficiency":"#2E9E6B", "Cost reduction":"#D9822B" },
+  // Row bands, TOP to BOTTOM. A product lands in the first band (searching from the bottom) whose `max` its users are below.
+  bands: [ { label:"<20k", max:20000 }, { label:"<10k", max:10000 }, { label:"<5k", max:5000 }, { label:"<1k", max:1000 } ],
+  tableMax: 16,                      // rows shown in the table (largest adoption first)
+  products: [
+    { name:"Atlas Pricing",    team:"Team A", primary:"Revenue",        secondary:["Efficiency"],                 users:14200 },
+    { name:"LeadScore",        team:"Team D", primary:"Revenue",        secondary:[],                             users:8300  },
+    { name:"Upsell Engine",    team:"Team H", primary:"Revenue",        secondary:["Efficiency"],                 users:3900  },
+    { name:"Quote Builder",    team:"Team A", primary:"Revenue",        secondary:["Cost reduction"],             users:760   },
+    { name:"Churn Radar",      team:"Team B", primary:"Revenue",        secondary:[],                             users:640   },
+    { name:"Promo Planner",    team:"Team F", primary:"Revenue",        secondary:["Efficiency"],                 users:520   },
+    { name:"Bid Assist",       team:"Team C", primary:"Revenue",        secondary:[],                             users:310   },
+    { name:"Partner Portal",   team:"Team G", primary:"Revenue",        secondary:["Cost reduction"],             users:180   },
+    { name:"Workflow Hub",     team:"Team E", primary:"Efficiency",     secondary:["Cost reduction"],             users:9100  },
+    { name:"Doc Automator",    team:"Team D", primary:"Efficiency",     secondary:["Revenue"],                    users:7600  },
+    { name:"Ticket Triage",    team:"Team B", primary:"Efficiency",     secondary:[],                             users:4200  },
+    { name:"Report Builder",   team:"Team F", primary:"Efficiency",     secondary:[],                             users:3100  },
+    { name:"Onboarding Bot",   team:"Team C", primary:"Efficiency",     secondary:["Cost reduction"],             users:870   },
+    { name:"Invoice Matcher",  team:"Team G", primary:"Cost reduction", secondary:["Efficiency"],                 users:8800  },
+    { name:"Spend Optimizer",  team:"Team D", primary:"Cost reduction", secondary:[],                             users:4500  },
+    { name:"Vendor Insights",  team:"Team E", primary:"Cost reduction", secondary:["Revenue"],                    users:2700  },
+    { name:"Energy Monitor",   team:"Team H", primary:"Cost reduction", secondary:[],                             users:420   },
+    { name:"Contract Review",  team:"Team A", primary:"Cost reduction", secondary:["Efficiency"],                 users:290   },
+  ],
+};
+// =========================================================
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const driverNames = Object.keys(CONFIG.drivers);
+const fmt = n => n.toLocaleString('en-US');
+
+$('title').textContent = CONFIG.title;
+$('subtitle').textContent = CONFIG.subtitle;
+
+// assign each product a band (smallest band whose max exceeds its users; clamp to top band)
+const bandsBottomUp = CONFIG.bands.slice().reverse();
+const bandIndex = u => {                     // index into CONFIG.bands (top = 0)
+  const i = bandsBottomUp.findIndex(b => u < b.max);
+  return i === -1 ? 0 : CONFIG.bands.length - 1 - i;
+};
+CONFIG.products.forEach((p, i) => { p.id = i; p.row = bandIndex(p.users); p.col = driverNames.indexOf(p.primary); });
+
+// ---------- matrix ----------
+const m = $('matrix');
+const yl = el('div', 'ylabel', m, CONFIG.yTitle);
+const rl = el('div', 'rowlabels', m);
+CONFIG.bands.forEach(b => el('div', '', rl, b.label));
+const grid = el('div', 'grid', m);
+CONFIG.bands.forEach((b, r) => driverNames.forEach((d, c) => {
+  const cell = el('div', 'cell', grid);
+  cell.style.background = CONFIG.drivers[d] + '10';
+  CONFIG.products.filter(p => p.row === r && p.col === c).sort((a, b) => b.users - a.users).forEach(p => {
+    const row = el('div', 'prod', cell, `<span class="dot" style="background:${CONFIG.drivers[d]}"></span>${p.name}`);
+    row.dataset.id = p.id; row.title = `${p.name} · ${p.team} · ${fmt(p.users)} users`;
+  });
+}));
+driverNames.forEach(d => el('div', '', $('xl'), d));
+$('xt').textContent = CONFIG.xTitle;
+
+// ---------- table ----------
+const shown = CONFIG.products.slice().sort((a, b) => b.users - a.users).slice(0, CONFIG.tableMax);
+const t = $('tbl');
+t.innerHTML = '<thead><tr><th>Product</th><th>Team</th><th>Primary</th><th>Secondary</th><th class="num">Users</th></tr></thead>';
+const tb = el('tbody', '', t);
+const chip = d => `<span class="chip" style="background:${CONFIG.drivers[d]}"></span>`;
+shown.forEach(p => {
+  const tr = el('tr', '', tb,
+    `<td>${p.name}</td><td>${p.team}</td><td><span class="pill">${chip(p.primary)}${p.primary}</span></td>` +
+    `<td>${p.secondary.length ? p.secondary.map(d => chip(d) + d).join(' &nbsp;') : '<span style="color:#aaa">–</span>'}</td><td class="num">${fmt(p.users)}</td>`);
+  tr.dataset.id = p.id;
+});
+
+// ---------- cross-highlight between matrix and table ----------
+document.querySelectorAll('[data-id]').forEach(n => {
+  n.addEventListener('mouseenter', () => document.querySelectorAll(`[data-id="${n.dataset.id}"]`).forEach(x => x.classList.add('hl')));
+  n.addEventListener('mouseleave', () => document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')));
+});
+
+// ---------- fit slide to window ----------
+const fit = () => { const s = Math.min(innerWidth / 1280, innerHeight / 720); $('slide').style.transform = `scale(${s})`; };
+addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
